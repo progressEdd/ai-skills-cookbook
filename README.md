@@ -47,3 +47,6 @@ Numbered by suggested order:
 - [06-customizing-skills.md](06-customizing-skills.md) — Leveraging and customizing skills: skills as recipes, scripts as utensils
 - [07-prompting-frameworks.md](07-prompting-frameworks.md) — Studying examples and adapting prompting frameworks
 - [08-choose-your-workflow.md](08-choose-your-workflow.md) — Capstone: review the workflow harnesses and choose your own flow
+
+## A note on how this was written
+I used AI coding agents to help write this course — practicing what it teaches — but every lesson went through my own manual review before it landed.
