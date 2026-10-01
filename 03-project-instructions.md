@@ -2,7 +2,7 @@
 > Teach the agent your conventions once, so you stop repeating them in every prompt.
 
 ## Learning objectives
-- [ ] Explain what AGENTS.md is and which tools read it (pi, Cursor, Codex CLI, Windsurf — and Claude Code via a one-line import)
+- [ ] Explain what AGENTS.md is and which tools read it (pi, Cursor, Codex CLI, Windsurf — and Claude Code, natively since v2.1.277 or via a one-line import)
 - [ ] Write a concise, effective AGENTS.md for your own project
 - [ ] Describe what belongs in project instructions vs. what belongs in a prompt
 - [ ] Use the `.agents/` folder pattern for harness-agnostic assets (skills, with each skill's scripts living beside it)
@@ -17,7 +17,12 @@ Each concept below ends with a **Your turn** — run it before moving on, and by
 The [agents.md GitHub page](https://github.com/agentsmd/agents.md) has a great explanation — let's read it:
 > Think of AGENTS.md as a README for agents: a dedicated, predictable place to provide context and instructions to help AI coding agents work on your project.
 
-It's the closest thing the ecosystem has to a shared standard: pi reads it natively, and so do Codex CLI, Cursor, Windsurf, and GitHub Copilot's agent mode. Cursor's [rules docs](https://cursor.com/docs/rules) describe it as "Agent instructions in markdown format. Simple alternative to `.cursor/rules`." The notable exception is Claude Code, which reads its own `CLAUDE.md` instead — if you mix tools, create a one-line `CLAUDE.md` containing `@AGENTS.md` and both stay in sync.
+It's the closest thing the ecosystem has to a shared standard: pi reads it natively, and so do Codex CLI, Cursor, Windsurf, GitHub Copilot's agent mode — and, since v2.1.277, Claude Code. Cursor's [rules docs](https://cursor.com/docs/rules) describe it as "Agent instructions in markdown format. Simple alternative to `.cursor/rules`."
+
+Claude Code used to be the notable exception, reading its own `CLAUDE.md` only — the old fix was a one-line `CLAUDE.md` containing `@AGENTS.md` so both stayed in sync. Recent versions read `AGENTS.md` natively through a built-in plugin, with two caveats from the [memory docs](https://code.claude.com/docs/en/memory):
+
+- **`CLAUDE.md` wins by default.** Claude reads `AGENTS.md` only when the repo has no `CLAUDE.md` or `CLAUDE.local.md` in the working directory or above it (switch *Project instructions* to `claude-md-and-agents-md` in `/config` to read both). The `@AGENTS.md` import never loads the file twice, so it's safe to keep alongside.
+- **[Some sessions can't read `AGENTS.md`](https://code.claude.com/docs/en/memory#when-agents-md-support-is-unavailable)**: Claude Code before v2.1.277, the built-in agents-md plugin disabled in `/plugin`, sometimes your first session after upgrading from v2.1.276 or earlier, and — before v2.1.281 — Amazon Bedrock or telemetry-disabled sessions. There Claude reads `CLAUDE.md` files only, so importing `AGENTS.md` from a `CLAUDE.md` is the workaround.
 
 Here's the `AGENTS.md` Edd defined for this project — short enough to take in at a glance:
 <blockquote>
@@ -47,6 +52,7 @@ Two details worth pausing on:
 **Your turn**
 - [ ] Read the [`AGENTS.md`](https://github.com/progressEdd/ai-skills-cookbook/blob/master/AGENTS.md) at the root of this repo — after [01](01-git-crash-course.md)'s rebase it's also sitting right in your worktree
 - [ ] Skim one harness's own agent instructions under [`00-supporting-files/harnesses/`](https://github.com/progressEdd/ai-skills-cookbook/tree/master/00-supporting-files/harnesses) and compare what it chooses to tell agents. For a compact example, read Matt Pocock's [`AGENTS.md`](https://github.com/mattpocock/skills/blob/main/AGENTS.md) — the upstream of this repo's `mattpocock-skills` submodule
+- [ ] If you use Claude Code (v2.1.277+), run `/context` in this repo — with no `CLAUDE.md` at the root, you should see `AGENTS.md` listed under Memory files
 
 ### What belongs in AGENTS.md — and what belongs in the prompt?
 Knowing *where* instructions live is half the battle — the other half is knowing *what* goes in them. The dividing line is **durability**: AGENTS.md is loaded at the start of *every* session in this repo, while a prompt is written for one task. So ask of every candidate rule: *will this still be true next month?*
@@ -82,13 +88,13 @@ As you accumulate more instructions, your AGENTS.md will grow with them. Using M
 | Feature | **.pi/** | **.claude/** | **.codex/** | **.cursor/** |
 | :--- | :--- | :--- | :--- | :--- |
 | **Primary Tool** | pi | Claude Code | Codex CLI | Cursor IDE |
-| **Main Instruction File** | `AGENTS.md` | `CLAUDE.md` | `AGENTS.md` | `.cursor/rules/*.mdc` |
+| **Main Instruction File** | `AGENTS.md` | `CLAUDE.md` or `AGENTS.md` (v2.1.277+) | `AGENTS.md` | `.cursor/rules/*.mdc` |
 | **Skills Location** | `.pi/skills/` or `.agents/skills/` | `.claude/skills/` | `.agents/skills/` or `.codex/skills/` | `.cursor/skills/` |
 | **Config Format** | JSON (`.pi/settings.json`) | JSON (`settings.json`) | TOML (`config.toml`) | JSON (VS Code-style User `settings.json`; agent config in `.cursor/` e.g. `mcp.json`) |
-| **Cross-Tool Support** | Reads `AGENTS.md` natively; can load Claude/Codex skills | No `AGENTS.md` support — import via `@AGENTS.md` or symlink | `CLAUDE.md` fallback, opt-in via `config.toml` | Reads `AGENTS.md` and `CLAUDE.md` |
+| **Cross-Tool Support** | Reads `AGENTS.md` natively; can load Claude/Codex skills | Reads `AGENTS.md` natively (default when no `CLAUDE.md` exists); fallback: `@AGENTS.md` import or symlink | `CLAUDE.md` fallback, opt-in via `config.toml` | Reads `AGENTS.md` and `CLAUDE.md` |
 | **Documentation** | [Customization](https://pi.dev/docs/latest#customization) · [Skills](https://pi.dev/docs/latest/skills) · [Prompt templates](https://pi.dev/docs/latest/prompt-templates) | [.claude directory](https://code.claude.com/docs/en/claude-directory) · [Memory (CLAUDE.md)](https://code.claude.com/docs/en/memory) · [Skills](https://code.claude.com/docs/en/skills) | [Customization](https://learn.chatgpt.com/docs/customization/overview) · [AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md) · [Build skills](https://learn.chatgpt.com/docs/build-skills) · [Config file](https://learn.chatgpt.com/docs/config-file/config-basic) | [Customize Cursor](https://cursor.com/docs/customize-cursor) · [Rules](https://cursor.com/docs/rules) · [Skills](https://cursor.com/docs/skills) |
 
-> **The practical upshot:** an `AGENTS.md` at the repo root plus `.agents/skills/` gets you read by pi, Codex, Cursor, and Windsurf with zero configuration. Claude Code wants `CLAUDE.md` — a one-line `CLAUDE.md` containing `@AGENTS.md` makes every harness in this table share the same rules.
+> **The practical upshot:** an `AGENTS.md` at the repo root plus `.agents/skills/` gets you read by pi, Codex, Cursor, Windsurf, and Claude Code with zero configuration — exactly what this repo does (no `CLAUDE.md` here). Only if you keep a `CLAUDE.md` or hit one of the fallback sessions above does the one-line `@AGENTS.md` import come in, keeping every harness in this table on the same rules.
 
 OpenAI's harness-engineering team ran this experiment at scale, and their post — [Harness engineering: leveraging Codex in an agent-first world](https://openai.com/index/harness-engineering/) — is worth a full read. The core lesson:
 <blockquote>
