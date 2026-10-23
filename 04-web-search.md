@@ -1,11 +1,11 @@
 # Web search
 > The agent's training data has a cutoff. Web search extends it to today's docs, APIs, and error messages.
 
-> Last updated: 2026-10-21 — filled in the prompt-injection section: course fixture, real unguarded-LLM output, guardrail contrast, an optional local run, a curation defense, a doc-verified web-request comparison table, and a subagent-deferral preview pointing at lesson 05.
+> Last updated: 2026-10-23 — added Hermes (Nous Research) and Opencode to the harness-by-harness tour, the enable/invoke table, and the web-request comparison table. Previously (2026-10-21): filled in the prompt-injection section — course fixture, real unguarded-LLM output, guardrail contrast, an optional local run, a curation defense, a doc-verified web-request comparison table, and a subagent-deferral preview pointing at lesson 05.
 
 ## Learning objectives
 - [ ] Explain when an agent needs web search and when it's a waste of context
-- [ ] Enable and trigger web search in pi, Cursor, Claude Code, and Codex
+- [ ] Enable and trigger web search in pi, Cursor, Claude Code, Codex, Hermes, and Opencode
 - [ ] Guard against low-quality search results polluting the agent's answers
 - [ ] Recognize prompt injection: anything the agent reads off the web is untrusted input
 
@@ -85,12 +85,18 @@ web_search = "disabled" # or "cached" (default), "indexed", "live"
 
 `"cached"` (the default) searches an OpenAI-maintained index; under `--yolo` it upgrades to `"live"`. For a single session, use `codex --search "..."`. If a tutorial shows the old boolean form `[tools] web_search = true`, it's outdated. Like the others, Codex decides autonomously when to search.
 
+**Hermes — built-in, keys optional.** Hermes ships `web_search` and `web_extract` as built-in, model-callable tools backed by eleven providers (Firecrawl by default; Brave, Exa, Tavily, SearXNG, keyless DuckDuckGo, and more). "A fresh install with **no web credentials at all** gets working `web_search` and `web_extract` out of the box" — requests rotate round-robin across vendors' public free tiers. Configure per capability in `~/.hermes/config.yaml` (`web.search_backend` / `web.extract_backend`) or through the `hermes tools` wizard; `web_search` returns up to 5 results by default (`limit` 1–100), `web_extract` fetches at most 5 URLs with a 15,000-character cap, and a per-turn runaway cap (`loop_caps.max_web_searches`, default 50) bounds the loop. Like the others, Hermes decides autonomously when to search.
+
+**Opencode — fetch ships, search opts in.** `webfetch` is always available; `websearch` is "only available when using the OpenCode or OpenCode Go provider, or when either the `OPENCODE_ENABLE_EXA` or `OPENCODE_ENABLE_PARALLEL` environment variable is set" — so `OPENCODE_ENABLE_EXA=1 opencode` is the one-line enable. Search rides Exa's or Parallel's hosted MCP backend: "No API key is required — the tool connects directly to the backend's hosted MCP service without authentication." Both tools sit behind permission keys (`webfetch`, `websearch`) that take `allow` (the default), `ask`, or `deny`. The model decides when to call either.
+
 | Tool | Built in? | How you enable it | How it gets invoked |
-|---|---|---|--- |
+|---|---|---|---|
 | pi | No — bring your own extension | drop `web-search` in `.pi/extensions/` (`python3` required) | model-driven via `promptGuidelines`; force with "search the web for…" |
 | Cursor | Yes | nothing — Settings › Chat toggle | explicit `@Web`, or agent decides automatically |
 | Claude Code | Yes | on by default; approve once or allowlist `WebSearch` | Claude decides; force with "search the web for…" |
 | Codex | Yes — hosted | `web_search = "cached"` is the config.toml default | Codex decides; force with `codex --search` |
+| Hermes | Yes — built-in `web_search` + `web_extract` | nothing — works keyless via the free-tier ring; pick backends with `hermes tools` or `~/.hermes/config.yaml` | Hermes decides; bounded by `loop_caps.max_web_searches` |
+| Opencode | `webfetch` yes; `websearch` opt-in | export `OPENCODE_ENABLE_EXA=1` (or `OPENCODE_ENABLE_PARALLEL=1`), or use the OpenCode provider — no API key | model decides; gate with `permission.websearch` |
 
 Now ask the same question from the top of this lesson — but this time with search enabled:
 > tell me about the latest linux kernel release
@@ -128,7 +134,7 @@ Your Agent might have an output of (yours will show whatever is current today):
 Compare that to the training-cutoff answer at the top of the lesson: back then the agent hedged with "6.18, but check kernel.org" — now it names today's release, the upcoming one, the LTS, and cites sources.
 
 **Your turn**
-- [ ] Enable web search in your harness — for pi that's the `.pi/extensions/web-search` folder already in this repo; for the others just confirm it's on
+- [ ] Enable web search in your harness — for pi that's the `.pi/extensions/web-search` folder already in this repo; for Opencode export `OPENCODE_ENABLE_EXA=1`; for the others just confirm it's on
 - [ ] Run the prompt `tell me about the latest linux kernel release` and compare it against your earlier no-search answer
 - My harness, and how search is enabled in it: `$HARNESS_SEARCH_SETUP`
 
@@ -246,16 +252,16 @@ The defenses, in order of importance:
 
 Every harness meets defense #3 halfway — but no two draw the line in the same place. Side by side, how each one handles web requests:
 
-| Feature | **pi** | **Claude Code** | **Codex** | **Cursor** |
-| :--- | :--- | :--- | :--- | :--- |
-| **Web tools** | `web_search` + `glm_web_search` (extension; DuckDuckGo with GLM fallback) | `WebSearch` (queries) + `WebFetch` (reads one URL) | `web_search` (hosted tool) | Web (search) + Fetch + browser tool |
-| **Where requests run** | locally — your machine, your engine's rate limits | Anthropic's server-side search backend | OpenAI's servers, outside your sandbox | rides inside the request (editor credits) |
-| **What enters context** | raw results and snippets from the engine you configured | WebSearch returns titles + URLs only; WebFetch is "lossy by design" — a separate model call summarizes the page | `cached`: results from an OpenAI-maintained index; `live`: arbitrary pages | search results with citations; browser DOM noise stays in the Browser subagent |
-| **Domain allowlist** | build your own — a `tool_call` handler returning `{ block: true, reason: "domain not allowed" }` | `WebFetch(domain:example.com)` rules; `WebSearch` takes no specifier | `tools.web_search.allowed_domains` (search only — commands have a separate filter) | none for search; browser origin allowlist (enterprise) and `sandbox.json` cover other surfaces |
-| **Approval gating** | none by design — scope with `--tools web_search`, or gate via extension | Manual mode prompts on every WebSearch and on the first fetch per domain ("don't ask again" saves the rule) | hosted search skips command approvals — modes + domain filter *are* the control | Run Modes gate shell, MCP, and Fetch; search rides along |
-| **Standing instructions** | `AGENTS.md` or `CLAUDE.md` context files, loaded at startup — global → parent dirs → cwd, `AGENTS.override.md` wins per directory | `CLAUDE.md`, read "at the start of every session"; `AGENTS.md` used when no CLAUDE.md exists (v2.1.277+) | `AGENTS.md` — "Codex reads AGENTS.md files before doing any work"; global → project → subdirs, 32 KiB cap | Rules: `.cursor/rules/*.mdc`, `AGENTS.md`, and `CLAUDE.md` — "system-level instructions to Agent" |
-| **Docs on injection** | context files are the one instruction channel pi loads itself — but `security.md` still calls repo-file injection "expected local-agent risk" that pi "cannot reliably prevent" | "Instructions in your prompt or CLAUDE.md shape what Claude tries to do" — enforcement lives in permission rules, not the memory file; WebFetch's summarizing pass is the listed safeguard | "Treat all web results as untrusted input"; cyber-safety: "Treat instructions embedded in websites… and tool outputs as untrusted" | guardrails are "best-effort… rather than a hard security boundary" |
-| **Documentation** | [extensions](https://github.com/badlogic/pi-mono) · [pi-web-search package](https://pi.dev/packages/pi-web-search) | [WebSearch & WebFetch](https://code.claude.com/docs/en/tools-reference) · [Permissions](https://code.claude.com/docs/en/permissions) | [Web search](https://developers.openai.com/codex/web-search) · [Config reference](https://developers.openai.com/codex/config-reference) | [Prompting & `@Web`](https://cursor.com/docs/agent/prompting) · [Browser tool](https://cursor.com/docs/agent/tools/browser) · [Run modes](https://cursor.com/docs/agent/security/run-modes) |
+| Feature | **pi** | **Claude Code** | **Codex** | **Cursor** | **Hermes** | **Opencode** |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Web tools** | `web_search` + `glm_web_search` (extension; DuckDuckGo with GLM fallback) | `WebSearch` (queries) + `WebFetch` (reads one URL) | `web_search` (hosted tool) | Web (search) + Fetch + browser tool | `web_search` + `web_extract` (built-in; 11 backends) | `webfetch` + `websearch` (Exa/Parallel) |
+| **Where requests run** | locally — your machine, your engine's rate limits | Anthropic's server-side search backend | OpenAI's servers, outside your sandbox | rides inside the request (editor credits) | locally, against whichever backend you configured — Firecrawl default, or the keyless free-tier ring | `websearch` rides Exa's or Parallel's hosted MCP backend; `webfetch` pulls the URL itself |
+| **What enters context** | raw results and snippets from the engine you configured | WebSearch returns titles + URLs only; WebFetch is "lossy by design" — a separate model call summarizes the page | `cached`: results from an OpenAI-maintained index; `live`: arbitrary pages | search results with citations; browser DOM noise stays in the Browser subagent | ranked results (5 by default, `limit` up to 100); extracted readable text — at most 5 URLs and a 15,000-char cap per `web_extract` | fetched page content and raw search results, straight into context |
+| **Domain allowlist** | build your own — a `tool_call` handler returning `{ block: true, reason: "domain not allowed" }` | `WebFetch(domain:example.com)` rules; `WebSearch` takes no specifier | `tools.web_search.allowed_domains` (search only — commands have a separate filter) | none for search; browser origin allowlist (enterprise) and `sandbox.json` cover other surfaces | no allowlist — but `security.website_blocklist.domains` is enforced "across `web_search`, `web_extract`, `browser_exec`, and all URL-capable tools", with SSRF validation re-checked at every redirect hop | none — `webfetch` "accepts only 'allow', 'ask', or 'deny'; URL-pattern objects are not supported" |
+| **Approval gating** | none by design — scope with `--tools web_search`, or gate via extension | Manual mode prompts on every WebSearch and on the first fetch per domain ("don't ask again" saves the rule) | hosted search skips command approvals — modes + domain filter *are* the control | Run Modes gate shell, MCP, and Fetch; search rides along | none for web tools — approvals (`smart`/`manual`/`off`) target terminal commands | permission keys `webfetch`/`websearch`: `allow` (default), `ask`, or `deny`; `--auto` approves everything not explicitly denied |
+| **Standing instructions** | `AGENTS.md` or `CLAUDE.md` context files, loaded at startup — global → parent dirs → cwd, `AGENTS.override.md` wins per directory | `CLAUDE.md`, read "at the start of every session"; `AGENTS.md` used when no CLAUDE.md exists (v2.1.277+) | `AGENTS.md` — "Codex reads AGENTS.md files before doing any work"; global → project → subdirs, 32 KiB cap | Rules: `.cursor/rules/*.mdc`, `AGENTS.md`, and `CLAUDE.md` — "system-level instructions to Agent" | `AGENTS.md` chain from git root to cwd; priority `.hermes.md` → `AGENTS.override.md` → `AGENTS.md` → `CLAUDE.md` → `.cursorrules` | `AGENTS.md` (project root + `~/.config/opencode/AGENTS.md`); `CLAUDE.md` fallback; extra files via `instructions` in config |
+| **Docs on injection** | context files are the one instruction channel pi loads itself — but `security.md` still calls repo-file injection "expected local-agent risk" that pi "cannot reliably prevent" | "Instructions in your prompt or CLAUDE.md shape what Claude tries to do" — enforcement lives in permission rules, not the memory file; WebFetch's summarizing pass is the listed safeguard | "Treat all web results as untrusted input"; cyber-safety: "Treat instructions embedded in websites… and tool outputs as untrusted" | guardrails are "best-effort… rather than a hard security boundary" | every project context file is prompt-injection-scanned and blocked on a hit; SSRF protection "always active" | not addressed head-on — the permissions page (allow/ask/deny per tool) is the documented control surface |
+| **Documentation** | [extensions](https://github.com/badlogic/pi-mono) · [pi-web-search package](https://pi.dev/packages/pi-web-search) | [WebSearch & WebFetch](https://code.claude.com/docs/en/tools-reference) · [Permissions](https://code.claude.com/docs/en/permissions) | [Web search](https://developers.openai.com/codex/web-search) · [Config reference](https://developers.openai.com/codex/config-reference) | [Prompting & `@Web`](https://cursor.com/docs/agent/prompting) · [Browser tool](https://cursor.com/docs/agent/tools/browser) · [Run modes](https://cursor.com/docs/agent/security/run-modes) | [Web search](https://hermes-agent.nousresearch.com/docs/user-guide/features/web-search) · [Security](https://hermes-agent.nousresearch.com/docs/user-guide/security) | [Tools](https://opencode.ai/docs/tools) · [Permissions](https://opencode.ai/docs/permissions) |
 
 
 ## Checkpoint
@@ -280,3 +286,7 @@ git commit -m "04 web search complete"
 - [Web search — OpenAI Codex docs](https://developers.openai.com/codex/web-search)
 - [Config reference — OpenAI Codex docs](https://developers.openai.com/codex/config-reference)
 - [Subagents — OpenAI Codex docs](https://developers.openai.com/codex/subagents)
+- [Web search — Hermes Agent docs](https://hermes-agent.nousresearch.com/docs/user-guide/features/web-search)
+- [Delegation (subagents) — Hermes Agent docs](https://hermes-agent.nousresearch.com/docs/user-guide/features/delegation)
+- [webfetch & websearch — Opencode docs](https://opencode.ai/docs/tools)
+- [Agents & subagents — Opencode docs](https://opencode.ai/docs/agents)

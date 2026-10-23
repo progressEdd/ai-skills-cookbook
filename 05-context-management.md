@@ -15,7 +15,7 @@ Each concept below ends with a **Your turn** — run it before moving on, and by
 > **Back to the kitchen:** mise en place. The counter is your context window — only what this dish needs belongs on it. Context rot is a cluttered counter where the fish sauce spills into the dessert prep. A fresh session is wiping the counter down between dishes. Delegating to a subagent is sending prep to another station — the peels and pits stay there, and only the finished mise en place comes back to your counter.
 
 ### The context window
-<!-- TODO: tokens, working memory analogy, how tools show context usage -->
+A context window is all the text, attachments, and tool calls your agent will process when generating a new response. 
 
 **Your turn**
 - [ ] During your next session, find your harness's context-usage indicator and watch it grow as the conversation continues
@@ -41,8 +41,10 @@ Some work is worth doing but not worth *watching*: reading five vendor docs, gre
 | Claude Code | Agent tool, agents in `.claude/agents/` (`/agents`) | "The parent doesn't see the subagent's intermediate tool calls or outputs, only that final result" |
 | Codex | subagents — built-in `worker`/`explorer`, custom in `.codex/agents/` | "moving noisy work off the main thread… return summaries from subagents instead of raw intermediate output" |
 | Cursor | subagents — built-in Explore, custom in `.cursor/agents/` | "Each subagent has its own context window. Long research or exploration tasks don't consume space in your main conversation" |
+| Hermes | `delegate_task` tool — single tasks or parallel batches (10 concurrent by default, configurable) | "Subagents start with a completely fresh conversation… only its final summary enters the parent's context" |
+| Opencode | Task tool — built-in `general` and `explore`, custom agents in `.opencode/agents/*.md` (`mode: subagent`); `@mention` to invoke manually | subagents "run multiple units of work in parallel" — each spawns a child session you can inspect |
 
-This is the context-management half of the injection defense from [04-web-search.md](04-web-search.md): pages the subagent reads land in *its* window, and only the digest crosses into yours. Just don't mistake it for a sandbox — Codex's docs are blunt about it: "Subagents inherit the parent turn's current sandbox and approval settings." A subagent quarantines *content*, not *authority*; it still acts with your tools and your approvals, so keep last lesson's approval gates in place.
+This is the context-management half of the injection defense from [04-web-search.md](04-web-search.md): pages the subagent reads land in *its* window, and only the digest crosses into yours. Just don't mistake it for a sandbox — Codex's docs are blunt about it: "Subagents inherit the parent turn's current sandbox and approval settings." Hermes is just as direct: `delegate_task` spawns "child AIAgent instances with isolated context, inherited tool access, and their own terminal sessions." A subagent quarantines *content*, not *authority*; it still acts with your tools and your approvals, so keep last lesson's approval gates in place.
 
 The tell that a task wants delegating: its inputs are huge, its output is small, and you'll never need the intermediate steps — research, audits, "read all of this and tell me X." The tell that it doesn't: the reasoning *is* the point. If you'd only ever read a summary of the thinking you wanted to watch, keep it on the main thread.
 
