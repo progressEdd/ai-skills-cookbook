@@ -15,11 +15,10 @@ Each concept below ends with a **Your turn** — run it before moving on, and by
 > **Back to the kitchen:** mise en place. The counter is your context window — only what this dish needs belongs on it. Context rot is a cluttered counter where the fish sauce spills into the dessert prep. A fresh session is wiping the counter down between dishes. Delegating to a subagent is sending prep to another station — the peels and pits stay there, and only the finished mise en place comes back to your counter.
 
 ### The context window
-A context window is all the text, attachments, and tool calls your agent will process when generating a new response. 
+A context window is all the messages, attachments, and tool calls between you and your agent. When generating follow up responses, the harness will process when generating a new response. As you have a longer conversation, the context window will grow longer, by default most harnesses will append your messages for the full response.
 
 **Your turn**
-- [ ] During your next session, find your harness's context-usage indicator and watch it grow as the conversation continues
-- My context indicator lives: `$WHERE`
+- [ ] During your next session, find your harness's context-usage indicator and watch it grow as the conversation continues. 
 
 Once it has grown, record what it reads — paste it below, or save a screenshot under `00-supporting-files/images/context-management/` (screenshots keep the colors and layout a paste loses):
 ```
