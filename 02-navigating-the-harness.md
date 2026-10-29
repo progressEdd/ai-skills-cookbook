@@ -49,7 +49,7 @@ null
 ### Referencing files in your harness
 By default, the `@`, will look for child files within a given directory. Let's compare this to if we `@` the Licnse file in the repo's root.
 1. Start a new session in your project directory
-2. Use the `@` and search for `LICENSE`, pick the root `LICENSE` your first prompt should look like this:
+2. Use the `@` and search for `LICENSE`, pick the root `LICENSE` your first output should look like this:
     - <blockquote>>
       The LICENSE file is the GNU General Public License, Version 2 (GPL-2.0), June 1991.
 

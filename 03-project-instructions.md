@@ -17,7 +17,7 @@ Each concept below ends with a **Your turn** — run it before moving on, and by
 The [agents.md GitHub page](https://github.com/agentsmd/agents.md) has a great explanation — let's read it:
 > Think of AGENTS.md as a README for agents: a dedicated, predictable place to provide context and instructions to help AI coding agents work on your project.
 
-It's the closest thing the ecosystem has to a shared standard: pi reads it natively, and so do Codex CLI, Cursor, Windsurf, GitHub Copilot's agent mode, Hermes, and Opencode — and, since v2.1.277, Claude Code. Cursor's [rules docs](https://cursor.com/docs/rules) describe it as "Agent instructions in markdown format. Simple alternative to `.cursor/rules`."
+It's the closest thing the ecosystem has to a shared standard: pi reads it natively, and so do Codex CLI, Cursor, Windsurf, GitHub Copilot's agent mode, Hermes, Opencode, and since v2.1.277, Claude Code. Cursor's [rules docs](https://cursor.com/docs/rules) describe it as "Agent instructions in markdown format. Simple alternative to `.cursor/rules`."
 
 Claude Code used to be the notable exception, reading its own `CLAUDE.md` only — the old fix was a one-line `CLAUDE.md` containing `@AGENTS.md` so both stayed in sync. Recent versions read `AGENTS.md` natively through a built-in plugin, with two caveats from the [memory docs](https://code.claude.com/docs/en/memory):
 
