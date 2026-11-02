@@ -3,7 +3,7 @@ name: verifier
 description: Fresh-context coverage check for an executed phase — traces every requirement and every CONTEXT decision to implementation evidence, actually runs every plan task's verify command, and writes the phase's VERIFICATION.md. Never fixes anything. Spawned by /skill:review.
 tools: read, grep, find, ls, bash, write
 # model: deliberately unpinned — the verifier inherits the session model.
-# Tier preferences chosen during /skill:setup (models.verifier) are applied
+# Tier preferences chosen during /skill:bootstrap (models.verifier) are applied
 # at dispatch time via dispatch.sh --model, not here.
 ---
 

@@ -13,7 +13,7 @@ Drives project work through a disciplined phase loop — discuss, research, plan
 ## When to reach for it
 
 - Any unit of work bigger than a one-shot prompt: features, refactors, multi-step migrations
-- Brownfield repos you want mapped before touching (`setup` → codebase probes)
+- Brownfield repos you want mapped before touching (`bootstrap` → codebase probes)
 - Work you want to kick off and walk away from (background research + execute waves)
 - Projects where you want a durable paper trail: plans, summaries, and decisions per phase (LAND.E-style)
 
@@ -24,7 +24,7 @@ Drives project work through a disciplined phase loop — discuss, research, plan
 3. **Orchestrators route; subagents labor.** Skills only dispatch and read artifacts. All heavy work runs in fresh-context subagents so the main session never fills with research or implementation detail.
 4. **Absent = default.** Missing config key means enabled/`.planning/`. No config file exists unless a non-default choice was made.
 5. **Hidden by default.** Every skill ships with `disable-model-invocation: true`. The loop only advances when the user types the command. New skills start hidden; only contextual behaviors (narrow trigger, à la `tdd`/`diagnosing-bugs`) ever become model-visible.
-6. **Recommend and stop.** Nothing auto-fires the next skill. `next` tells you what to type; you type it.
+6. **Recommend and stop.** Nothing auto-fires the next skill. `wayfind` tells you what to type; you type it.
 
 ## Architecture & placement
 
@@ -33,12 +33,12 @@ Hybrid split (per the placement research — pi scans `.pi/skills/` and `.agents
 ```
 repo/
 ├── .agents/skills/            # REUSABLE skills (committed) — cross-tool portable
-│   ├── setup/                 #   SKILL.md + templates/ + scripts/
-│   ├── plan/
-│   ├── execute/               #   scripts/dispatch.sh lives here
+│   ├── bootstrap/             #   SKILL.md + templates/ + scripts/
+│   ├── design/
+│   ├── implement/             #   scripts/dispatch.sh lives here
 │   ├── review/
-│   ├── capture/
-│   └── next/                  #   MAP.md flow map lives here
+│   ├── todo/
+│   └── wayfind/               #   MAP.md flow map lives here
 ├── .pi/                       # PI-ONLY wiring (committed)
 │   ├── agents/                #   researcher / planner / executor / verifier
 │   └── planning.json          #   state_dir override + model tiers (only if non-default)
@@ -56,12 +56,12 @@ Decision rule for any new asset: *would another agent benefit from loading it?* 
 
 | Skill | Absorbs | Flow |
 |---|---|---|
-| `setup` | onboard | Wizard: state dir → skeleton → toggles → model tiers → git policy → optional GitHub → brownfield: 4 codebase probes → hand off to `plan` |
-| `plan` | — | 3-question grilling → research (background if wanted) → PLAN.md → user approves |
-| `execute` | — | Background waves: one detached run per plan, wave/depends_on computed at plan time |
-| `review` | ship | Background verifier (3 coverage checks: REQ-IDs, CONTEXT decisions, task verifies actually re-run) → readout → gaps become fix plans routed back through `execute` → **when green, ships in the same breath**: paper-trail + ship commits, archive to `phases/_archive/`, tick ROADMAP, advance STATE, optional PR/audit-issue via `gh` |
-| `capture` | — | Zero-ceremony intake: infer slug/area/severity, one question max, one-line reply. Promote: multi-select todos → one-shot ROADMAP append + phase scaffold + CONTEXT seeding + todos→done (fixes GSD's tell-the-user-to-run-another-command break) |
-| `next` | — | State reader (markers are truth; diagnosis ladder: stale cleanup → failed runs → drift note) + `MAP.md` flow router; recommends and stops |
+| `bootstrap` | onboard | Wizard: state dir → skeleton → toggles → model tiers → git policy → optional GitHub → brownfield: 4 codebase probes → hand off to `design` |
+| `design` | — | 3-question grilling → research (background if wanted) → PLAN.md → user approves |
+| `implement` | — | Background waves: one detached run per plan, wave/depends_on computed at plan time |
+| `review` | ship | Background verifier (3 coverage checks: REQ-IDs, CONTEXT decisions, task verifies actually re-run) → readout → gaps become fix plans routed back through `implement` → **when green, ships in the same breath**: paper-trail + ship commits, archive to `phases/_archive/`, tick ROADMAP, advance STATE, optional PR/audit-issue via `gh` |
+| `todo` | — | Zero-ceremony intake: infer slug/area/severity, one question max, one-line reply. Promote: multi-select todos → one-shot ROADMAP append + phase scaffold + CONTEXT seeding + todos→done (fixes GSD's tell-the-user-to-run-another-command break) |
+| `wayfind` | — | State reader (markers are truth; diagnosis ladder: stale cleanup → failed runs → drift note) + `MAP.md` flow router; recommends and stops |
 
 **4 subagents** (`.pi/agents/`, distilled from `.pi/gsd/agents/` which is already vendored locally):
 
@@ -69,13 +69,13 @@ Decision rule for any new asset: *would another agent benefit from loading it?* 
 |---|---|---|
 | `researcher` | background or fg | Phase research → `RESEARCH.md`; also the 4 codebase-mapping probes (absorbs GSD's mapper) |
 | `planner` | foreground | Fills the PLAN.md template; precomputes waves/depends_on |
-| `executor` | background | One per plan: implements + verifies tasks, records per-task commit specs (`runs/<id>.commits.tsv`), writes `SUMMARY.md`, flips run marker. **Never runs git** — parallel executors share the working tree, so `execute`'s `replay-commits.sh` sequences commits after each wave lands |
+| `executor` | background | One per plan: implements + verifies tasks, records per-task commit specs (`runs/<id>.commits.tsv`), writes `SUMMARY.md`, flips run marker. **Never runs git** — parallel executors share the working tree, so `implement`'s `replay-commits.sh` sequences commits after each wave lands |
 | `verifier` | background then fg readout | Requirement + decision coverage → `VERIFICATION.md` |
 
 **Scripts** (inside each skill's `scripts/` folder, per AGENTS.md rule 4):
 - `state-dir.sh` (~15 lines, duplicated per skill for self-containment): env → `.pi/planning.json` → `.planning`
-- `dispatch.sh`: `nohup pi --print --model <tier> < PROMPT > <state>/runs/<id>.log 2>&1 &` + `.running` marker (PID inside); `--status` lists runs w/ alive-PID check; collision guard + `--force`. The run flips its own marker per the canonical completion contract (quoted in plan's SKILL.md, copied verbatim by execute)
-- `replay-commits.sh` (execute only): replays each finished plan's `.commits.tsv` sequentially, stamps `committed <sha>` into the `.done` marker (idempotent re-entry, no double-commits); validates all paths before committing any
+- `dispatch.sh`: `nohup pi --print --model <tier> < PROMPT > <state>/runs/<id>.log 2>&1 &` + `.running` marker (PID inside); `--status` lists runs w/ alive-PID check; collision guard + `--force`. The run flips its own marker per the canonical completion contract (quoted in design's SKILL.md, copied verbatim by implement)
+- `replay-commits.sh` (implement only): replays each finished plan's `.commits.tsv` sequentially, stamps `committed <sha>` into the `.done` marker (idempotent re-entry, no double-commits); validates all paths before committing any
 
 ## Dispatch model
 
@@ -91,7 +91,7 @@ Decision rule for any new asset: *would another agent benefit from loading it?* 
 **Background mechanics** (the "don't wait, don't pollute" requirement):
 - Prompt files are self-contained (role + task + template + sentinel contract) so detached runs need no parent session
 - The run writes its own artifacts and flips its marker `.running → .done`; abort = kill PID in marker; status = `ls <state>/runs/`
-- Main session only ever sees "dispatched `01-research` (PID 1234)" — zero tokens of research enter your context until you ask `next` to read artifacts
+- Main session only ever sees "dispatched `01-research` (PID 1234)" — zero tokens of research enter your context until you ask `wayfind` to read artifacts
 - Model tiers per role via `--model` (researcher cheap, planner/verifier strong, executor default)
 
 ## State-dir resolution
@@ -102,7 +102,7 @@ Decision rule for any new asset: *would another agent benefit from loading it?* 
 3. .planning/                       (default — absent file = default)
 ```
 
-`setup` asks once; writes `.pi/planning.json` **only if non-default**. Toggles (`workflow.research`, `workflow.ui_phase`, `workflow.ui_safety_gate` — GSD key names, absent = enabled) live in `<state>/config.json` and relocate with the state dir. Trade-off accepted: a custom dir breaks GSD-tooling/LAND.E convention compatibility.
+`bootstrap` asks once; writes `.pi/planning.json` **only if non-default**. Toggles (`workflow.research`, `workflow.ui_phase`, `workflow.ui_safety_gate` — GSD key names, absent = enabled) live in `<state>/config.json` and relocate with the state dir. Trade-off accepted: a custom dir breaks GSD-tooling/LAND.E convention compatibility.
 
 ## `.planning/` anatomy (templates stolen near-verbatim from gsd-core)
 
@@ -118,7 +118,7 @@ Decision rule for any new asset: *would another agent benefit from loading it?* 
 
 ## Skill specs
 
-### `setup` — once per repo, idempotent
+### `bootstrap` — once per repo, idempotent
 Wizard, one question at a time, recommendation attached (grilling-style), no side effects before confirmation:
 ```
 1. DETECT    greenfield/brownfield? git? gh?  (read, never ask what it can detect)
@@ -134,12 +134,12 @@ Wizard, one question at a time, recommendation attached (grilling-style), no sid
 5. TIERS     researcher [cheap]  planner/verifier [strong]  executor [default]
 6. GIT       commit state dir or ignore? [commit — LAND.E-style paper trail]
 7. GITHUB    mirror phases to issues on ship? [skip]
-8. HANDOFF   brownfield → 4 codebase probes (researcher ×4 parallel) → "/skill:plan"
-             greenfield → "/skill:plan"
+8. HANDOFF   brownfield → 4 codebase probes (researcher ×4 parallel) → "/skill:design"
+             greenfield → "/skill:design"
 ```
 Also writes a short `## Workflow` block into `AGENTS.md` (pi's native pointer: state dir location, "phases advance only via explicit skills"). Rerun = verify/repair skeleton, never overwrite.
 
-### `plan` — grilling, inlined
+### `design` — grilling, inlined
 Matt's grilling primitive **inlined** (no wrapper delegation — that indirection is the #1 documented failure in his repo), with one sentence changed:
 > Ask at most **3 questions per round**, highest-leverage first; unanswered ones carry over.
 
@@ -148,56 +148,56 @@ Matt's grilling primitive **inlined** (no wrapper delegation — that indirectio
 - Terminate when frontier is empty + confirmation gate
 - Then: optional background research → planner subagent fills PLAN.md → present for approval. UI-SPEC step included iff `ui_phase` enabled.
 
-### `execute` — background waves
+### `implement` — background waves
 Read PLAN waves (plan-time `wave`/`depends_on` frontmatter, never recomputed) → per plan: compose self-contained PROMPT file (persona pointer to `executor.md` + task + canonical completion contract) → `dispatch.sh` → report PIDs. Parallel within a wave (planner guarantees file-disjoint), sequential across waves. Never blocks the session; markers + `committed` lines are the resume state (idempotent re-entry). After each wave lands: `replay-commits.sh` sequences the recorded commit specs — executors never run git.
 
 ### `review` — verify, then ship in the same breath
-Background verifier (fresh context, run id `NN-verify`, re-verify `NN-verify<k>`) reads goal + CONTEXT decisions + REQUIREMENTS + plans + summaries + git log → `VERIFICATION.md` with three evidence-cited coverage checks (requirements, decisions, task verifies actually re-run — never trust SUMMARY claims). FAILED = `.done` with gaps (findings); BLOCKED = `.failed`. Gaps → grilling-format choice: fix plans (`NN-FX1-PLAN.md` via planner, wave = max+1, then `/skill:execute` → re-`/skill:review`), fix manually, or accept (recorded under `## Accepted gaps`, carried forward on re-verify, never re-counted). Review never implements. Ship (PASSED or all-accepted): commit state-dir changes if tracked → tick ROADMAP + advance next-up → `mv phases/NN-slug phases/_archive/NN-slug` (two commits so the move lands as a rename) → STATE.md → next phase → optional push/PR + audit issue (gh + remote + `github.mirror_issues` only) → ship receipt. The only skill allowed to touch git remotely or mutate ROADMAP history.
+Background verifier (fresh context, run id `NN-verify`, re-verify `NN-verify<k>`) reads goal + CONTEXT decisions + REQUIREMENTS + plans + summaries + git log → `VERIFICATION.md` with three evidence-cited coverage checks (requirements, decisions, task verifies actually re-run — never trust SUMMARY claims). FAILED = `.done` with gaps (findings); BLOCKED = `.failed`. Gaps → grilling-format choice: fix plans (`NN-FX1-PLAN.md` via planner, wave = max+1, then `/skill:implement` → re-`/skill:review`), fix manually, or accept (recorded under `## Accepted gaps`, carried forward on re-verify, never re-counted). Review never implements. Ship (PASSED or all-accepted): commit state-dir changes if tracked → tick ROADMAP + advance next-up → `mv phases/NN-slug phases/_archive/NN-slug` (two commits so the move lands as a rename) → STATE.md → next phase → optional push/PR + audit issue (gh + remote + `github.mirror_issues` only) → ship receipt. The only skill allowed to touch git remotely or mutate ROADMAP history.
 
-### `capture` — don't derail me
+### `todo` — don't derail me
 Mode A: append note to `<state>/todos/pending/NN-slug.md` (what/where/severity/one-line context; todo NN scans pending/ + done/ so numbers reserve forever) — infer everything, one clarifying question max, one-line reply. Mode B promote: list todos → multi-select (high severity first) → one breath: ROADMAP append (phase NN scans `phases/` + `_archive/`), scaffold from `_templates/`, seed CONTEXT with consumed todos as pre-settled rows, move todos → `done/`, never steal a live phase's focus. (Fixes GSD's `/gsd-capture` → "now run `/gsd-add-phase` yourself" loop break.)
 
-### `next` — state reader + flow map
+### `wayfind` — state reader + flow map
 ```
 1. IF state exists → readout: phase artifacts ✓/✗, run markers, → name the next skill
 2. ALWAYS → MAP.md (ask-matt-style): main flow, on-ramps, standalones, phase-boundary tree
-3. No state dir → "/skill:setup first"
+3. No state dir → "/skill:bootstrap first"
 ```
-`MAP.md` lives inside the `next` skill folder; adding a skill = edit one file. Law: recommends and stops.
+`MAP.md` lives inside the `wayfind` skill folder; adding a skill = edit one file. Law: recommends and stops.
 
 ## Lifecycle
 
 ```
-setup (once) → plan ↔ review(→ships) loop, execute between → capture anytime → next when lost
+bootstrap (once) → design ↔ review(→ships) loop, implement between → todo anytime → wayfind when lost
 ```
 
 ## Build order (each step independently testable) — ✅ ALL COMPLETE
 
-1. ✅ `setup` skill + `.planning/` templates + `state-dir.sh`
-2. ✅ `plan` skill + inlined 3-question grilling + `planner` subagent
+1. ✅ `bootstrap` skill + `.planning/` templates + `state-dir.sh`
+2. ✅ `design` skill + inlined 3-question grilling + `planner` subagent
 3. ✅ `researcher` + `dispatch.sh` — first true background run (live e2e: marker self-flip, sentinel)
-4. ✅ `execute` waves + `executor` + `replay-commits.sh` (live e2e: 2 tasks, 2 commits, idempotent replay)
+4. ✅ `implement` waves + `executor` + `replay-commits.sh` (live e2e: 2 tasks, 2 commits, idempotent replay)
 5. ✅ `review`/ship + `verifier` (live e2e: pass + fail runs; fail correctly cited mutated file)
-6. ✅ `capture`, `next` + MAP.md (mechanical tests: NN-skipping, drift note, stale cleanup)
+6. ✅ `todo`, `wayfind` + MAP.md (mechanical tests: NN-skipping, drift note, stale cleanup)
 
 As-built deviations from the original spec: executors never run git (parallel wave siblings share the working tree — `replay-commits.sh` sequences commits and stamps `committed <sha>` into `.done` markers); verification is a third background run, not a foreground subagent; marker semantics: FAILED verify = `.done` with gaps, BLOCKED = `.failed`; every persona ends sentinel-last (details first) — normalized after a live run caught the ambiguity.
 
 ## Adoption (no package — plain folders)
 
-Not published as a pi package (deliberate: law 1 — nothing to sync, nothing to version). harnessEdd travels by folder copy, and `setup` does the wiring:
+Not published as a pi package (deliberate: law 1 — nothing to sync, nothing to version). harnessEdd travels by folder copy, and `bootstrap` does the wiring:
 
 1. Copy the six skill folders into the target repo: `cp -r 00-supporting-files/harnesses/harnessEdd/skills/* <repo>/.agents/skills/`
-2. In that repo, run `/skill:setup`
+2. In that repo, run `/skill:bootstrap`
 
 A distribution snapshot lives at `harnessEdd/skills/` (44 files, mirrors the live `.agents/skills/` copies in this repo). After editing any skill here, refresh it — plain copy, law 1:
 
 ```bash
-for s in setup plan execute review capture next; do rm -rf "00-supporting-files/harnesses/harnessEdd/skills/$s"; cp -a ".agents/skills/$s" "00-supporting-files/harnesses/harnessEdd/skills/$s"; done
+for s in bootstrap design implement review todo wayfind; do rm -rf "00-supporting-files/harnesses/harnessEdd/skills/$s"; cp -a ".agents/skills/$s" "00-supporting-files/harnesses/harnessEdd/skills/$s"; done
 ```
 
 Verify after syncing: `diff -r` each pair and `test -x` every `scripts/*.sh`.
 
-That's the whole install. The four subagent personas travel inside `setup/personas/` (pi discovers skills but not `.pi/agents/` content from a copy), and setup's step 3b wires them: copy any missing persona into `.pi/agents/`, skip identical files, diff-and-offer-replace on a differing one — never a silent overwrite. In the harnessEdd source repo itself, `.pi/agents/` is canonical and step 3b is a no-op ("already wired"). If a persona is ever edited in `.pi/agents/`, re-copy it into `setup/personas/` so copies stay self-sufficient (one `cp`, documented here instead of automated).
+That's the whole install. The four subagent personas travel inside `bootstrap/personas/` (pi discovers skills but not `.pi/agents/` content from a copy), and bootstrap's step 3b wires them: copy any missing persona into `.pi/agents/`, skip identical files, diff-and-offer-replace on a differing one — never a silent overwrite. In the harnessEdd source repo itself, `.pi/agents/` is canonical and step 3b is a no-op ("already wired"). If a persona is ever edited in `.pi/agents/`, re-copy it into `bootstrap/personas/` so copies stay self-sufficient (one `cp`, documented here instead of automated).
 
 Invocation stays `/skill:<name>` everywhere — skills are auto-discovered by pi (and by Codex/Copilot/Cursor, which also read `.agents/skills/`), so there is nothing else to install or alias. If the aliases ever earn their keep, `/hedd-*` prompt wrappers can be re-added per-repo as thin `.pi/prompts/` files — the design was live-tested and documented in git history.
 
@@ -208,11 +208,11 @@ Invocation stays `/skill:<name>` everywhere — skills are auto-discovered by pi
 |---|---|
 | gsd-pi (standalone agent) | Proves the loop runs on the pi engine, but it's a separate product: TypeScript + SQLite + its own TUI. Violates law 1. |
 | GSD hooks/statusline/71-command surface | pi already has extensions/TUI; text-mode interaction is pi-native |
-| GSD 6-state debug system + 6 parking lots | Ceremony; todo-triage loop breaks anyway; `runs/` markers + `next` replace resume logic |
+| GSD 6-state debug system + 6 parking lots | Ceremony; todo-triage loop breaks anyway; `runs/` markers + `wayfind` replace resume logic |
 | `gsd-tools.cjs` | Orchestrator reads/writes markdown directly; determinism via skill scripts if ever needed |
 | Matt's wrapper-delegation (`grill-me` → `grilling`) | Most-reported failure in his tracker; inline instead |
 | Matt's HTML report / tracker-as-UI | No UI layer to maintain; the markdown artifacts *are* the report |
-| Matt's wayfinder | Keep "plan, don't do" + fog-of-war ideas; machinery too heavy. `plan`'s grilling covers small-fog cases. |
+| Matt's wayfinder | Keep "plan, don't do" + fog-of-war ideas; machinery too heavy. `design`'s grilling covers small-fog cases. |
 | AskUserQuestion menus, `@`-imports, `Agent()` spawn syntax | Claude Code dialect; pi's subagent tool + bash replace them |
 
 ## Documentation standard

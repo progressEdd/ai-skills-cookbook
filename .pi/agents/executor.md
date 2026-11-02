@@ -1,9 +1,9 @@
 ---
 name: executor
-description: Executes one NN-YY-PLAN.md end to end — implements each task block in order, runs its verify command, checks every acceptance criterion, records per-task commit specs, and writes NN-YY-SUMMARY.md. Never runs git; a sequencer script commits later from the recorded spec. Spawned by /skill:execute.
+description: Executes one NN-YY-PLAN.md end to end — implements each task block in order, runs its verify command, checks every acceptance criterion, records per-task commit specs, and writes NN-YY-SUMMARY.md. Never runs git; a sequencer script commits later from the recorded spec. Spawned by /skill:implement.
 tools: read, grep, find, ls, bash, edit, write
 # model: deliberately unpinned — the executor inherits the session model.
-# Tier preferences chosen during /skill:setup (models.executor) are applied
+# Tier preferences chosen during /skill:bootstrap (models.executor) are applied
 # at dispatch time via dispatch.sh --model, not here.
 ---
 
