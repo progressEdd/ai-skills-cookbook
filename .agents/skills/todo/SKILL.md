@@ -38,7 +38,7 @@ Then stop.
 
 Zero ceremony: infer everything you can from the note and the conversation around it, write one file, say one line.
 
-**1. Understand the note.** The note may lean on the conversation that produced it ("capture: that redirect bug") — resolve references yourself from context; that resolution is a fact, not a question. Only if nothing actionable can be inferred at all, ask exactly one question, in the grilling format (identical to bootstrap's, design's, implement's, review's):
+**1. Understand the note.** The note may lean on the conversation that produced it ("capture: that redirect bug") — resolve references yourself from context; that resolution is a fact, not a question. Only if nothing actionable can be inferred at all, ask exactly one question, in the grilling format (identical to bootstrap's, define's, implement's, review's):
 
 ```
 ❓ I can't tell what "<the note>" should record — what's the work?
@@ -82,7 +82,7 @@ Todos pending (3):
 
 (id, title from the `# Todo:` heading, area, severity — plus the Context line when it adds anything.)
 
-**If none exist:** say `nothing to promote — todos/pending/ is empty`, then recommend: `/skill:design` if the roadmap has any phase (it continues or mints the next one), or `/skill:bootstrap` if the roadmap itself is still a blank skeleton. Stop.
+**If none exist:** say `nothing to promote — todos/pending/ is empty`, then recommend: `/skill:define` if the roadmap has any phase (it continues or mints the next one), or `/skill:bootstrap` if the roadmap itself is still a blank skeleton. Stop.
 
 **2. One multi-select question** (the only question promote asks):
 
@@ -102,13 +102,13 @@ The recommendation is the high-severity subset; if no todo is high, recommend al
 1. **NN** — one more than the highest `NN-*` phase number across `phases/` (ignoring `_templates/`) **and** `phases/_archive/`. Archived phases reserve their numbers forever, so a repo that shipped 01 and is mid-02 gets 03.
 2. **ROADMAP** — append, never edit history:
    - `## Phases`: `- [ ] **Phase <NN>: <slug>** — <goal>`
-   - `## Phase details`: a `### Phase <NN>: <slug>` block — Goal (from step 3), Depends on: `nothing` (unless the todos say otherwise), Requirements: `none recorded — promoted from todos`, success criteria = one per selected todo, and `Plans:` left as `- [ ] (filled by /skill:design)`
+   - `## Phase details`: a `### Phase <NN>: <slug>` block — Goal (from step 3), Depends on: `nothing` (unless the todos say otherwise), Requirements: `none recorded — promoted from todos`, success criteria = one per selected todo, and `Plans:` left as `- [ ] (filled by /skill:define)`
    - `## Progress`: a row `| <NN> `<slug>` | 0/0 | Not started | — |`
    - `## Next up`: point it at the new phase **only if no other unchecked phase precedes it** — a live phase keeps the focus (rule 2). If the roadmap was complete, the new phase is next up by right.
-3. **Scaffold** `<state>/phases/<NN>-<slug>/` from the stash — same rules `design` uses: copy from `<state>/phases/_templates/`, falling back to `.agents/skills/bootstrap/templates/`; both missing → stop, recommend `/skill:bootstrap`. Copy all five files, renaming `NN` → the real number in name and contents (`YY` placeholders stay — they are the on-deck templates `design`/`implement` instantiate).
+3. **Scaffold** `<state>/phases/<NN>-<slug>/` from the stash — same rules `define` uses: copy from `<state>/phases/_templates/`, falling back to `.agents/skills/bootstrap/templates/`; both missing → stop, recommend `/skill:bootstrap`. Copy all five files, renaming `NN` → the real number in name and contents (`YY` placeholders stay — they are the on-deck templates `define`/`implement` instantiate).
 4. **Seed `<NN>-CONTEXT.md`** — header: goal from step 3, today's date, `via /skill:todo promote` (the todos were banked mid-work, not grilled — say so). **Decisions table**: one row per selected todo, pre-settled — `| <n> | <todo title> | <todo What> | promoted todo <id> (<severity>), captured <date> |`. Constraints: `none — promoted todos`. Open questions: `none — frontier starts clear`. The phase enters planning with its history already decided.
 5. **Move the consumed todos** — `mkdir -p <state>/todos/done/` and `mv` each selected `todos/pending/<id>-<slug>.md` there, filename unchanged. Presence in pending/ was the truth; done/ is the record.
-6. **STATE.md — only if it points at nothing** (rule 2): i.e. its body names no live phase (`<none yet…>`, or a phase that is archived or absent). Then set frontmatter `next_action: /skill:design`, `progress: 0%`, body: the new phase and `promoted from <k> todos — awaiting planning`. If STATE.md names a live phase, leave it byte-for-byte untouched.
+6. **STATE.md — only if it points at nothing** (rule 2): i.e. its body names no live phase (`<none yet…>`, or a phase that is archived or absent). Then set frontmatter `next_action: /skill:define`, `progress: 0%`, body: the new phase and `promoted from <k> todos — awaiting planning`. If STATE.md names a live phase, leave it byte-for-byte untouched.
 
 **5. Promote receipt:**
 
@@ -117,8 +117,8 @@ Phase <NN>-<slug> promoted
   todos     <ids> → todos/done/
   roadmap   Phase <NN> appended (unchecked) · Next up <unchanged: <live phase> | now <NN>-<slug>>
   folder    phases/<NN>-<slug>/ scaffolded · CONTEXT seeded with <k> todo row(s)
-  state     <untouched — <live phase> still holds focus | → /skill:design>
-Next: `/skill:design` — for <the first unchecked phase> (that's <NN>-<slug> itself, or the live phase it queued behind).
+  state     <untouched — <live phase> still holds focus | → /skill:define>
+Next: `/skill:define` — for <the first unchecked phase> (that's <NN>-<slug> itself, or the live phase it queued behind).
 ```
 
 Then stop (rule 5). todo's whole contribution to flow control is that last line.

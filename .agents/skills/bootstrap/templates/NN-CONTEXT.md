@@ -1,6 +1,6 @@
 # Phase <NN-slug> Context
 
-**Gathered:** <YYYY-MM-DD> — via `/skill:design` grilling
+**Gathered:** <YYYY-MM-DD> — via `/skill:define` grilling
 
 ## Goal
 

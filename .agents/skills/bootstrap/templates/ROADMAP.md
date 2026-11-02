@@ -6,7 +6,7 @@
 
 ## Next up
 
-**⏭️ <NN-slug>** — <what happens next, one line>. Start it with `/skill:design`.
+**⏭️ <NN-slug>** — <what happens next, one line>. Start it with `/skill:define`.
 
 ## Phases
 

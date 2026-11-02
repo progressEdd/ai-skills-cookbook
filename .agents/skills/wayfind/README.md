@@ -27,7 +27,7 @@ Because a router that hedges is a router you have to re-derive. The situation pi
 
 - The readout is a handful of lines — checklist, runs, roadmap, one diagnosis, one `Type this next:` — and no pasted file contents.
 - Every run's line matches its marker on disk: done markers with a `committed` line read `done+committed`, dead PIDs read `DEAD — stale marker`, failed runs carry their one-line reason.
-- A stale marker produces exactly one cleanup question; a `.failed` run produces a pointer at the owning skill (`/skill:implement` for plans, `/skill:review` for verifies, `/skill:design` for research) — never a direct retry.
+- A stale marker produces exactly one cleanup question; a `.failed` run produces a pointer at the owning skill (`/skill:implement` for plans, `/skill:review` for verifies, `/skill:define` for research) — never a direct retry.
 - STATE.md drift is called out in one line, and the recommendation follows the markers, not the file.
 - Nothing in the state dir changes unless you confirmed a cleanup.
 - The session ends right after the recommendation — nothing chained, nothing auto-run.

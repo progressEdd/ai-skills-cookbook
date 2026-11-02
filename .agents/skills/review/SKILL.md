@@ -14,7 +14,7 @@ You are the orchestrator for the verify→ship half of the phase loop. You dispa
 
 1. **Orchestrate, don't labor** — verification runs in a detached fresh-context run; fix plans are written by the planner; implementation happens in executors. Review itself never implements, never fixes, never replays a commit. Your session carries the report digest and the ship receipt, never implementation detail.
 2. **Markers are truth** — the verify run's state is its marker in `<state>/runs/`, never session memory. `/skill:review` may be re-run at any moment, mid-verify or mid-gap-loop; it reads state, it doesn't remember it.
-3. **Every question uses exactly this format** (identical to bootstrap's, design's, implement's):
+3. **Every question uses exactly this format** (identical to bootstrap's, define's, implement's):
 
    ```
    ❓ <question>
@@ -26,7 +26,7 @@ You are the orchestrator for the verify→ship half of the phase loop. You dispa
 4. **Gaps route through implement** — a gap becomes a fix plan (`NN-FX1-PLAN.md`, …) that `/skill:implement` dispatches and replays like any wave; then the user re-runs `/skill:review` to re-verify. Keeping fixes out of review keeps the judge out of the implementation.
 5. **Ship is gated** — shipping happens only on `## VERIFICATION PASSED` with zero unaccepted gaps. A gap the user explicitly accepts, with a reason, is recorded in VERIFICATION.md under `## Accepted gaps` and stops counting against the gate.
 6. **Review owns the ship-time git surface** — commit tracked state-dir changes, tick ROADMAP, archive the phase, and (only if `gh` and a remote exist) push/PR/audit issue. Whether the state dir is tracked was bootstrap's decision: test with `git check-ignore`, never force-add an ignored state dir.
-7. **Recommend and stop** — nothing auto-fires. The skill ends by naming the next command (`/skill:implement`, `/skill:design`, or `/skill:todo`). Never run it yourself.
+7. **Recommend and stop** — nothing auto-fires. The skill ends by naming the next command (`/skill:implement`, `/skill:define`, or `/skill:todo`). Never run it yourself.
 
 ## Step 0 — resolve the state dir
 
@@ -47,7 +47,7 @@ Read (never ask for) the state:
 - `<state>/phases/<NN>-<slug>/` — the phase folder: enumerate the `NN-*-PLAN.md` files. A filename whose stem still contains `YY` is the on-deck template, not a plan.
 - `<state>/config.json` — `github.mirror_issues` (absent = off)
 
-**Target phase**: the phase named in STATE.md's body; if STATE.md and the phase dir disagree, the dir wins — markers are truth. If that phase already lives under `phases/_archive/`, it shipped: recommend `/skill:design` (or `/skill:todo` if the roadmap is complete) and stop.
+**Target phase**: the phase named in STATE.md's body; if STATE.md and the phase dir disagree, the dir wins — markers are truth. If that phase already lives under `phases/_archive/`, it shipped: recommend `/skill:define` (or `/skill:todo` if the roadmap is complete) and stop.
 
 **Marker-gate every plan** — the phase is verifiable iff each of its `NN-YY` plans has `<state>/runs/NN-YY.done` carrying a `committed` line (that is implement's completion signature). Anything else — `.running` (live or stale), `.failed`, no marker — means execution isn't finished, and execution is implement's lane (waves, cleanup, commit replay all live there). Say:
 
@@ -55,7 +55,7 @@ Read (never ask for) the state:
 
 Then stop.
 
-**Re-verify detection**: if the phase's `VERIFICATION.md` is a filled report (a real verdict line, no `<…>` placeholders — `design` leaves the raw template there), this is a re-entry after a gap loop; note it — the next verify run takes a suffixed id (step 2).
+**Re-verify detection**: if the phase's `VERIFICATION.md` is a filled report (a real verdict line, no `<…>` placeholders — `define` leaves the raw template there), this is a re-entry after a gap loop; note it — the next verify run takes a suffixed id (step 2).
 
 Report a two-line summary (phase, plans done+committed, prior verification if any), then dispatch.
 
@@ -87,7 +87,7 @@ Artifact: write <state>/phases/<NN>-<slug>/VERIFICATION.md, replacing what's the
 Your final message must end with the sentinel: ## VERIFICATION PASSED (or ## VERIFICATION FAILED / ## VERIFICATION BLOCKED)
 ```
 
-Substitute the real repo root, state dir, phase, REQ-IDs, and run id into every path. The completion contract is canonical — copied verbatim from the design skill's, with only the run id, the `mv` paths, and the sentinel names substituted. If `.pi/agents/verifier.md` is not installed, stop and say so — the framework's personas travel in `.pi/agents/`.
+Substitute the real repo root, state dir, phase, REQ-IDs, and run id into every path. The completion contract is canonical — copied verbatim from the define skill's, with only the run id, the `mv` paths, and the sentinel names substituted. If `.pi/agents/verifier.md` is not installed, stop and say so — the framework's personas travel in `.pi/agents/`.
 
 Dispatch with `scripts/dispatch.sh <id> <state>/runs/<id>.prompt.md`, passing `--model <id>` **only if** `.pi/planning.json` has a `models.verifier` entry naming a concrete model id — an absent key (or a tier word like "strong", which is not a model id) means inherit the session default.
 
@@ -169,7 +169,7 @@ Runs only on `## VERIFICATION PASSED` or "every gap accepted" — never with an 
 1. **Commit the state dir** (iff tracked). `git check-ignore -q <state>` — exit 0 means ignored: skip silently, bootstrap's git policy already decided, never force-add. Otherwise `git add -- <state>` and, if anything staged, `git commit -m "chore(<NN>-<slug>): verification + phase artifacts"`.
 2. **ROADMAP** — tick the phase checkbox (`- [ ] **Phase <NN>:` → `- [x]`), tick its `Plans:` checkboxes, update its Progress-table row (`<N>/<N>`, `Shipped`, today's date), and advance `## Next up` to the next unchecked phase — or write `**none — roadmap complete**`.
 3. **Archive** — `mkdir -p <state>/phases/_archive && mv <state>/phases/<NN>-<slug> <state>/phases/_archive/<NN>-<slug>`. The `_` prefix marks it non-live, matching `_templates/`.
-4. **STATE.md** — frontmatter: `next_action: /skill:design`, `progress: shipped`. Body: the phase, `shipped — <verdict line; accepted gaps if any>`, and the next phase (or "roadmap complete").
+4. **STATE.md** — frontmatter: `next_action: /skill:define`, `progress: shipped`. Body: the phase, `shipped — <verdict line; accepted gaps if any>`, and the next phase (or "roadmap complete").
 5. **Commit the ship mutations** — same tracked check as (1): `git add -- <state>` and, if anything staged, `git commit -m "chore(<NN>-<slug>): ship — tick roadmap, archive phase"`.
 6. **Push / PR** — only if `command -v gh` succeeds **and** `git remote` is non-empty; otherwise one line — "no gh or no git remote — commits stay local" — and skip:
 
@@ -190,17 +190,17 @@ Phase <NN>-<slug> — shipped
   commits   <k> (the committed lines in the phase's run markers)
   PR        <url, or "—">
   archive   <state>/phases/_archive/<NN>-<slug>
-  next up   <next phase — start with /skill:design, or "roadmap complete">
+  next up   <next phase — start with /skill:define, or "roadmap complete">
 ```
 
 ## Step 6 — handoff
 
 If a next unchecked phase exists on the roadmap:
 
-> Phase `<NN>-<slug>` shipped — <one line: verdict, PR if any>. Next: `/skill:design` for `<next phase>`.
+> Phase `<NN>-<slug>` shipped — <one line: verdict, PR if any>. Next: `/skill:define` for `<next phase>`.
 
 If the roadmap is complete:
 
-> Phase `<NN>-<slug>` shipped — that was the last one. Next: `/skill:todo` to bank what comes next (or `/skill:design` to mint a new phase from a one-line intent).
+> Phase `<NN>-<slug>` shipped — that was the last one. Next: `/skill:todo` to bank what comes next (or `/skill:define` to mint a new phase from a one-line intent).
 
 Then stop (rule 7).

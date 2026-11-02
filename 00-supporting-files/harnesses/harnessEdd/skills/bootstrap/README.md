@@ -1,6 +1,6 @@
 ## What it does
 
-`/skill:bootstrap` is the once-per-repo onboarding wizard for harnessEdd. It detects what it can from the repo (git state, existing planning dirs, `gh` availability, greenfield vs brownfield), walks you through the few decisions it can't make for you — where workflow state lives, which toggles and model tiers, git policy, optional GitHub mirroring — then, after showing you the complete write list and getting a yes, creates the planning skeleton (`ROADMAP.md`, `STATE.md`, `REQUIREMENTS.md`, `config.json`, phase templates, todo/probe/run folders), appends a `## Workflow` block to `AGENTS.md`, and points you at `/skill:design`.
+`/skill:bootstrap` is the once-per-repo onboarding wizard for harnessEdd. It detects what it can from the repo (git state, existing planning dirs, `gh` availability, greenfield vs brownfield), walks you through the few decisions it can't make for you — where workflow state lives, which toggles and model tiers, git policy, optional GitHub mirroring — then, after showing you the complete write list and getting a yes, creates the planning skeleton (`ROADMAP.md`, `STATE.md`, `REQUIREMENTS.md`, `config.json`, phase templates, todo/probe/run folders), appends a `## Workflow` block to `AGENTS.md`, and points you at `/skill:define`.
 
 ## When to reach for it
 
@@ -36,4 +36,4 @@ No. A rerun detects existing state, reports what's missing, and offers to create
 
 ## Where it fits
 
-Role: run-once setup — the front door of harnessEdd. It creates the state every other skill reads; nothing else creates it. Neighbours: `/skill:design` is the immediate next step (bootstrap ends by naming it), and `/skill:wayfind` is the compass if you come back to a repo later and feel lost.
+Role: run-once setup — the front door of harnessEdd. It creates the state every other skill reads; nothing else creates it. Neighbours: `/skill:define` is the immediate next step (bootstrap ends by naming it), and `/skill:wayfind` is the compass if you come back to a repo later and feel lost.

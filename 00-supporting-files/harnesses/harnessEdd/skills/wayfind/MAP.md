@@ -4,10 +4,10 @@ A hand-written map, not generated: six skills, one main flow, a few on-ramps. Fi
 
 ## Main flow
 
-One loop, travelled once per phase: **design → implement → review → design** (next phase). bootstrap runs once at the start.
+One loop, travelled once per phase: **define → implement → review → define** (next phase). bootstrap runs once at the start.
 
 - **/skill:bootstrap** — creates the state dir, skeleton, toggles, model tiers. *Go there when* no state dir exists yet — or to repair the skeleton / change a setting (idempotent: fills gaps, never overwrites).
-- **/skill:design** — grills the phase into decisions (CONTEXT.md), dispatches background research, returns approved plan files. *Go there when* the roadmap's next phase isn't planned yet: no decisions on file, no plan files, or a replan is wanted.
+- **/skill:define** — grills the phase into decisions (CONTEXT.md), dispatches background research, returns approved plan files. *Go there when* the roadmap's next phase isn't planned yet: no decisions on file, no plan files, or a replan is wanted.
 - **/skill:implement** — runs approved plans as background waves, one detached executor per plan, then replays their recorded commits in plan order. *Go there when* plans are approved and not every plan marker reads `.done` + `committed`.
 - **/skill:review** — verifies coverage with a fresh-context verifier, walks gaps into fix plans, and ships when green: commits, archives the phase, ticks the roadmap, optional PR. *Go there when* every plan of the phase is `done`+`committed` — and again after any gap-fix loop.
 

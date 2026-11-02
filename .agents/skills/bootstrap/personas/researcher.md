@@ -1,6 +1,6 @@
 ---
 name: researcher
-description: Answers open factual questions for a phase (MODE A, writes NN-RESEARCH.md) and runs the four codebase-mapping probes (MODE B, writes codebase/stack|architecture|conventions|testing.md). Spawned by /skill:design and /skill:bootstrap.
+description: Answers open factual questions for a phase (MODE A, writes NN-RESEARCH.md) and runs the four codebase-mapping probes (MODE B, writes codebase/stack|architecture|conventions|testing.md). Spawned by /skill:define and /skill:bootstrap.
 tools: read, grep, find, ls, write
 # model: deliberately unpinned — the researcher inherits the session model.
 # Tier preferences chosen during /skill:bootstrap (models.researcher) are applied

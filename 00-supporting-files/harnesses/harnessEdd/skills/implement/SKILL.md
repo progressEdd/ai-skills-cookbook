@@ -1,6 +1,6 @@
 ---
 name: implement
-description: Runs the approved plans of the current phase in background waves — one detached executor per plan, parallel within a wave, sequential across waves — then replays their recorded commit specs in plan order. Safe to re-run at any time; run markers are the resume state. Run /skill:implement after /skill:design approves plans.
+description: Runs the approved plans of the current phase in background waves — one detached executor per plan, parallel within a wave, sequential across waves — then replays their recorded commit specs in plan order. Safe to re-run at any time; run markers are the resume state. Run /skill:implement after /skill:define approves plans.
 disable-model-invocation: true
 ---
 
@@ -16,7 +16,7 @@ You are the orchestrator for the execution half of the phase loop. You dispatch 
 2. **Markers are truth** — a run's state is its marker file in `<state>/runs/`, never session memory. A `.done` marker plus its `committed` line is the resume state; this skill is idempotent and may be re-run at any moment, mid-wave or between waves.
 3. **Wave data is plan-time data** — `wave` and `depends_on` were precomputed by the planner into each plan's frontmatter. You read them as-is; you never recompute, re-derive, or second-guess them.
 4. **Plans in one wave are file-disjoint** — the planner guarantees no two same-wave plans touch the same file; same-file plans were sequenced into different waves via `depends_on` (plan-time sequencing). You dispatch a wave in parallel on that guarantee (see README for the collision case).
-5. **Facts from disk, decisions to the user** — anything readable (markers, logs, STATE.md) is read, never asked about. Questions use exactly this format (identical to bootstrap's and design's):
+5. **Facts from disk, decisions to the user** — anything readable (markers, logs, STATE.md) is read, never asked about. Questions use exactly this format (identical to bootstrap's and define's):
 
    ```
    ❓ <question>
@@ -96,9 +96,9 @@ Artifact: write <state>/phases/<NN>-<slug>/<NN>-<YY>-SUMMARY.md per its template
 Your final message must end with the sentinel: ## EXECUTION COMPLETE (or ## EXECUTION BLOCKED)
 ```
 
-Substitute the real state dir, phase, and plan ids into every path. The completion contract is canonical — copied verbatim from the design skill's, with only the state dir, run id, and sentinel names substituted.
+Substitute the real state dir, phase, and plan ids into every path. The completion contract is canonical — copied verbatim from the define skill's, with only the state dir, run id, and sentinel names substituted.
 
-**Summary template fallback chain**: the phase's on-deck `<NN>-YY-SUMMARY.md` (left there by `design`); if missing, `<state>/phases/_templates/NN-YY-SUMMARY.md`; if that is missing too, `.agents/skills/bootstrap/templates/NN-YY-SUMMARY.md`. If all three are absent, stop and recommend rerunning `/skill:bootstrap` (it repairs the skeleton without touching existing content).
+**Summary template fallback chain**: the phase's on-deck `<NN>-YY-SUMMARY.md` (left there by `define`); if missing, `<state>/phases/_templates/NN-YY-SUMMARY.md`; if that is missing too, `.agents/skills/bootstrap/templates/NN-YY-SUMMARY.md`. If all three are absent, stop and recommend rerunning `/skill:bootstrap` (it repairs the skeleton without touching existing content).
 
 Dispatch each plan with `scripts/dispatch.sh <NN>-<YY> <state>/runs/NN-YY.prompt.md`, passing `--model <id>` **only if** `.pi/planning.json` has a `models.executor` entry naming a concrete model id — an absent key (or a tier word like "default", which is not a model id) means inherit the session default.
 

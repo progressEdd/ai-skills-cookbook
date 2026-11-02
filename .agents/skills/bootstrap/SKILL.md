@@ -26,7 +26,7 @@ All paths below are relative to this skill's folder (`scripts/`, `templates/`, `
 3. **Zero side effects before the confirmation gate** — everything above the gate is reading and asking. No file is created, modified, or committed until the user approves the complete write list (see *Confirmation gate*).
 4. **Repair, never overwrite** — existing files are read and left alone. Templates fill gaps only; `<placeholders>` inside an existing file belong to its author.
 5. **Absent = default** — write config only for non-default choices (see *Persistence rules*).
-6. **Recommend and stop** — the wizard ends by naming the next command (`/skill:design`). Never run it yourself.
+6. **Recommend and stop** — the wizard ends by naming the next command (`/skill:define`). Never run it yourself.
 
 ## Step 0 — resolve the state dir
 
@@ -97,7 +97,7 @@ The skeleton copies from `templates/` into the state dir:
 | `todos/PENDING-TODO.md` | `<state>/todos/PENDING-TODO.md` | also create empty `<state>/todos/pending/` |
 | `codebase/stack.md` … `testing.md` | `<state>/codebase/` | four stub probes |
 | `runs/.gitkeep` | `<state>/runs/.gitkeep` | — |
-| `NN-CONTEXT.md`, `NN-RESEARCH.md`, `NN-YY-PLAN.md`, `NN-YY-SUMMARY.md`, `VERIFICATION.md` | `<state>/phases/_templates/` | copied + renamed per phase by `design`/`implement` |
+| `NN-CONTEXT.md`, `NN-RESEARCH.md`, `NN-YY-PLAN.md`, `NN-YY-SUMMARY.md`, `VERIFICATION.md` | `<state>/phases/_templates/` | copied + renamed per phase by `define`/`implement` |
 
 Repair semantics: a destination file that already exists is **left untouched**; only missing files are created. `todos/PENDING-TODO.md` is the note template `/skill:todo` copies to `todos/pending/<NN-slug>.md`.
 
@@ -158,7 +158,7 @@ If mirror: add `"github": { "mirror_issues": true }` to `<state>/config.json`. A
   If the researcher persona is still not usable after step 3b (the user kept a differing existing file), say so and offer to fill the stubs inline instead.
 - **Either way**, end with (and do not run it yourself):
 
-  > Setup complete. Next: `/skill:design` to grill out your first phase.
+  > Setup complete. Next: `/skill:define` to grill out your first phase.
 
 ## Confirmation gate
 
@@ -196,7 +196,7 @@ Append this block to the repo's `AGENTS.md` (create the file if absent). If a `#
 This repo runs **harnessEdd** — a phase loop (discuss → research → plan → execute → verify → ship) driven by explicit skills.
 
 - Workflow state lives in `<state-dir>/`. `ROADMAP.md` is the source of truth for what's next; `STATE.md` frontmatter (`next_action`, `progress`) is the machine-read surface.
-- Phases advance **only** via explicit skills: `/skill:design`, `/skill:implement`, `/skill:review`. Nothing auto-fires.
+- Phases advance **only** via explicit skills: `/skill:define`, `/skill:implement`, `/skill:review`. Nothing auto-fires.
 - Stray work → `/skill:todo`. Lost → `/skill:wayfind`.
 ```
 

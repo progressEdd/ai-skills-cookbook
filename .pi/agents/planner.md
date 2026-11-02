@@ -1,6 +1,6 @@
 ---
 name: planner
-description: Turns one grilled phase (CONTEXT.md + optional RESEARCH.md) into executable NN-YY-PLAN.md files with wave and depends_on frontmatter precomputed. Spawned by /skill:design; writes plan files only, never state files.
+description: Turns one grilled phase (CONTEXT.md + optional RESEARCH.md) into executable NN-YY-PLAN.md files with wave and depends_on frontmatter precomputed. Spawned by /skill:define; writes plan files only, never state files.
 tools: read, grep, find, ls, write
 # model: deliberately unpinned — the planner inherits the session model. Tier
 # preferences chosen during /skill:bootstrap are applied at dispatch time, not here.

@@ -6,7 +6,7 @@ Templates for the harnessEdd workflow state dir. The `bootstrap` skill copies th
 - `STATE.md` — frontmatter `next_action` / `progress` (the machine-read surface) plus a one-glance status body.
 - `REQUIREMENTS.md` — REQ-ID table mapping every requirement to a phase.
 - `config.json` — workflow toggles, written explicitly as chosen at setup.
-- `NN-CONTEXT.md` — decisions captured by `/skill:design` grilling for a phase.
+- `NN-CONTEXT.md` — decisions captured by `/skill:define` grilling for a phase.
 - `NN-RESEARCH.md` — background researcher output for a phase.
 - `NN-YY-PLAN.md` — executable plan: `wave` / `depends_on` frontmatter + task blocks (`<files>` / `<action>` / `<verify>` / `<acceptance_criteria>`).
 - `NN-YY-SUMMARY.md` — executor-written record: `provides` / `key-files` / `key-decisions` / `actuals` frontmatter + body.

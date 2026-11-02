@@ -4,14 +4,14 @@
 
 ## When to reach for it
 
-- `/skill:design` just approved plans — `implement` is the command design ends by naming.
+- `/skill:define` just approved plans — `implement` is the command define ends by naming.
 - You want work running while you do something else — waves are detached by design; walk away and re-run `/skill:implement` whenever you want to gate a wave, replay its commits, and dispatch the next.
 - After a crash, reboot, or abandoned session — re-run it; markers say exactly what finished.
 - One plan failed mid-wave — re-run; the gate offers inspect / redispatch / skip per failed plan.
 
 ## Prerequisites
 
-- A harnessEdd state dir (`/skill:bootstrap`) with a phase that has approved plans (`/skill:design`).
+- A harnessEdd state dir (`/skill:bootstrap`) with a phase that has approved plans (`/skill:define`).
 - git identity configured (`user.name` / `user.email`) — the sequencer commits with it.
 
 ## Common questions
@@ -41,4 +41,4 @@ Per wave, at the gate: all markers `.done` → `replay-commits.sh` → commits i
 
 ## Where it fits
 
-Role: the execution step of the phase loop — the only skill that dispatches implementation work. Neighbours: `/skill:design` before it, which produces the approved plans (and precomputes the waves); `/skill:review` after it, which verifies coverage against requirements and decisions, then ships. `/skill:todo` takes stray ideas mid-execution so they don't derail a running wave.
+Role: the execution step of the phase loop — the only skill that dispatches implementation work. Neighbours: `/skill:define` before it, which produces the approved plans (and precomputes the waves); `/skill:review` after it, which verifies coverage against requirements and decisions, then ships. `/skill:todo` takes stray ideas mid-execution so they don't derail a running wave.

@@ -1,6 +1,6 @@
 ## What it does
 
-`/skill:todo` is the loop's intake valve. Mid-grill, mid-wave, mid-anything, a stray thought surfaces — a bug you just saw, an idea for later, a "we should really fix…". You give todo the note in your own words; it infers a slug, an area, and a severity from them (asking at most one clarifying question, only when the note names nothing actionable), writes `todos/pending/NN-slug.md` from the todo template, and answers in a single line: `captured → todos/pending/03-logout-loop.md (auth, high)`. That's the whole interaction. The second half is graduation: `--promote` lists the parked todos, you multi-select (high severity is the recommendation), and todo creates a real phase in one breath — appended to the roadmap, folder scaffolded from the template stash, CONTEXT.md seeded with the consumed todos as pre-settled decisions, todos moved to `todos/done/`, and STATE.md updated only if nothing live holds the focus. Then it points at `/skill:design` and stops.
+`/skill:todo` is the loop's intake valve. Mid-grill, mid-wave, mid-anything, a stray thought surfaces — a bug you just saw, an idea for later, a "we should really fix…". You give todo the note in your own words; it infers a slug, an area, and a severity from them (asking at most one clarifying question, only when the note names nothing actionable), writes `todos/pending/NN-slug.md` from the todo template, and answers in a single line: `captured → todos/pending/03-logout-loop.md (auth, high)`. That's the whole interaction. The second half is graduation: `--promote` lists the parked todos, you multi-select (high severity is the recommendation), and todo creates a real phase in one breath — appended to the roadmap, folder scaffolded from the template stash, CONTEXT.md seeded with the consumed todos as pre-settled decisions, todos moved to `todos/done/`, and STATE.md updated only if nothing live holds the focus. Then it points at `/skill:define` and stops.
 
 ## When to reach for it
 
@@ -14,7 +14,7 @@
 When there are 2+ related todos, or even one high-severity todo — that's what the promote recommendation encodes. A phase is a unit of ship: it gets grilled, planned, executed, verified, and archived as one story. A single low-severity note isn't that story yet; let it sit in pending/ until it has company or starts to hurt.
 
 **What happens to promoted todos?**
-Two things, both durable: the files move from `todos/pending/` to `todos/done/` (numbers kept forever — the next capture continues the sequence), and each todo becomes a pre-settled row in the new phase's CONTEXT.md decisions table, so `/skill:design` starts from the banked decisions instead of a blank page. The todo's journey ends as context, not as a loose end.
+Two things, both durable: the files move from `todos/pending/` to `todos/done/` (numbers kept forever — the next capture continues the sequence), and each todo becomes a pre-settled row in the new phase's CONTEXT.md decisions table, so `/skill:define` starts from the banked decisions instead of a blank page. The todo's journey ends as context, not as a loose end.
 
 **Why doesn't it ask me to confirm the inferred slug or severity?**
 Because intake that interrupts is intake that stops happening. The reply line shows the file, area, and severity it chose — wrong inference is a one-edit markdown file, and promote shows the phase slug in its receipt before anything downstream consumes it. Cheap to correct, expensive to have asked.
@@ -33,4 +33,4 @@ No. Promote appends exactly one new phase: new roadmap rows, one new folder, tod
 
 ## Where it fits
 
-Role: the off-ramp that isn't one — stray work banks beside the loop instead of interrupting it, then merges back in as a phase. Neighbours: every skill in the kit, since any of them can be mid-flight when an idea strikes; `/skill:design`, which picks up each promoted phase when its turn comes; `/skill:wayfind`, which mentions the parked todos when they're worth promoting.
+Role: the off-ramp that isn't one — stray work banks beside the loop instead of interrupting it, then merges back in as a phase. Neighbours: every skill in the kit, since any of them can be mid-flight when an idea strikes; `/skill:define`, which picks up each promoted phase when its turn comes; `/skill:wayfind`, which mentions the parked todos when they're worth promoting.

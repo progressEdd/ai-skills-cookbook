@@ -1,11 +1,11 @@
 ---
-next_action: /skill:design
+next_action: /skill:define
 progress: 0%
 ---
 
 # State
 
-**Phase:** <none yet — run /skill:design to create phase 01>
+**Phase:** <none yet — run /skill:define to create phase 01>
 **Status:** <one line, e.g. "setup complete — awaiting first phase">
 
 <!--

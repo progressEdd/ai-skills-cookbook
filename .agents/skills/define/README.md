@@ -1,17 +1,17 @@
 ## What it does
 
-`/skill:design` runs the front half of a phase. It grills you about the roadmap's next phase — at most 3 questions per round, each with a recommendation, carried-over questions tracked in a visible ledger — and writes every decision into the phase's `CONTEXT.md` the moment it settles. Facts it can look up itself, it does, without blocking the interview; the questions that reach you are only ever real decisions. Factual questions too big for a lookup go to a research run that fills `RESEARCH.md` (when research is enabled) — dispatched by default as a detached background run that flips its own completion marker while the interview continues, an optional short round shapes UI surfaces when the `ui_phase` toggle is on, and then a planner subagent turns the settled context into executable plan files — task blocks with exact files, actions, and runnable verify commands, plus wave/dependency frontmatter computed up front. You approve from a compact summary, the state updates, and the skill points at `/skill:implement`.
+`/skill:define` runs the front half of a phase. It grills you about the roadmap's next phase — at most 3 questions per round, each with a recommendation, carried-over questions tracked in a visible ledger — and writes every decision into the phase's `CONTEXT.md` the moment it settles. Facts it can look up itself, it does, without blocking the interview; the questions that reach you are only ever real decisions. Factual questions too big for a lookup go to a research run that fills `RESEARCH.md` (when research is enabled) — dispatched by default as a detached background run that flips its own completion marker while the interview continues, an optional short round shapes UI surfaces when the `ui_phase` toggle is on, and then a planner subagent turns the settled context into executable plan files — task blocks with exact files, actions, and runnable verify commands, plus wave/dependency frontmatter computed up front. You approve from a compact summary, the state updates, and the skill points at `/skill:implement`.
 
 ## When to reach for it
 
-- Setup just finished — `/skill:design` is the command bootstrap ends by naming.
+- Setup just finished — `/skill:define` is the command bootstrap ends by naming.
 - The roadmap's next unchecked phase needs to become real work.
-- The roadmap is empty and you have a phase in mind — design offers to append one from a one-sentence intent, then grills it into shape.
+- The roadmap is empty and you have a phase in mind — define offers to append one from a one-sentence intent, then grills it into shape.
 - A phase needs replanning (e.g. after review feedback) — rerun it; decisions already in `CONTEXT.md` are never re-asked.
 
 ## Prerequisites
 
-- A harnessEdd state dir — `/skill:bootstrap` creates it. `design` reads state; it never creates the skeleton. No state found means bootstrap hasn't run, and design will say so and stop.
+- A harnessEdd state dir — `/skill:bootstrap` creates it. `define` reads state; it never creates the skeleton. No state found means bootstrap hasn't run, and define will say so and stop.
 - A phase to plan: the roadmap's next unchecked phase, or thirty seconds of your intent.
 
 ## Common questions
@@ -29,10 +29,10 @@ Into `phases/<NN>-<slug>/<NN>-CONTEXT.md`, row by row as they settled — not in
 It hit a gap — a missing decision, a conflict between inputs — and reported it instead of inventing requirements. Answer the gap question, and the planner is redispatched with the settled answer.
 
 **Research ran in the background — how do I check on it?**
-`bash .agents/skills/design/scripts/dispatch.sh --status` lists every run (state, PID alive/dead, log size); `tail <state>/runs/<id>.log` streams its output. When it finishes, the run itself flips its marker `.running` → `.done`.
+`bash .agents/skills/define/scripts/dispatch.sh --status` lists every run (state, PID alive/dead, log size); `tail <state>/runs/<id>.log` streams its output. When it finishes, the run itself flips its marker `.running` → `.done`.
 
 **A run's marker still says `.running` but its PID is dead.**
-That run was aborted or crashed — aborted runs never flip their own markers. Inspect the log, then delete the stale marker; the next `design`/`implement` command offers exactly that cleanup before redispatching.
+That run was aborted or crashed — aborted runs never flip their own markers. Inspect the log, then delete the stale marker; the next `define`/`implement` command offers exactly that cleanup before redispatching.
 
 ## It's working if
 
@@ -47,4 +47,4 @@ That run was aborted or crashed — aborted runs never flip their own markers. I
 
 ## Where it fits
 
-Role: the discussion-and-planning step of the phase loop — the longest conversation in the kit, and the only skill that interviews you at length. Neighbours: `/skill:bootstrap` before it, because bootstrap creates everything design reads; `/skill:implement` after it, which runs the approved plans wave by wave. `/skill:todo` is where stray ideas go mid-grill so they don't derail the frontier.
+Role: the discussion-and-planning step of the phase loop — the longest conversation in the kit, and the only skill that interviews you at length. Neighbours: `/skill:bootstrap` before it, because bootstrap creates everything define reads; `/skill:implement` after it, which runs the approved plans wave by wave. `/skill:todo` is where stray ideas go mid-grill so they don't derail the frontier.

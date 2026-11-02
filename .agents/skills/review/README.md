@@ -41,8 +41,8 @@ At ship time only, and it's the only skill allowed there: it commits uncommitted
 - The verify log's final line is exactly one sentinel: `## VERIFICATION PASSED`, `## VERIFICATION FAILED`, or `## VERIFICATION BLOCKED`.
 - Gaps produce `NN-FX1-PLAN.md` files and a recommendation to run `/skill:implement` — never a direct edit from review.
 - Accepted gaps appear in VERIFICATION.md with your reason and ship without re-appearing as blockers on the next verify round.
-- After shipping: the ship receipt's commit count matches the run markers, `phases/` holds only `_archive/` and `_templates/`, the roadmap checkbox is `[x]`, and STATE.md says `/skill:design`.
+- After shipping: the ship receipt's commit count matches the run markers, `phases/` holds only `_archive/` and `_templates/`, the roadmap checkbox is `[x]`, and STATE.md says `/skill:define`.
 
 ## Where it fits
 
-Role: the verification-and-shipping step of the phase loop — the gate nothing skips. Neighbours: `/skill:implement` before it, which produced the plans, summaries, and commits review verifies; `/skill:design` after it, which grills the next roadmap phase (or `/skill:todo` to bank one when the roadmap runs dry). `/skill:wayfind` will point here whenever every plan marker reads `.done` + `committed`.
+Role: the verification-and-shipping step of the phase loop — the gate nothing skips. Neighbours: `/skill:implement` before it, which produced the plans, summaries, and commits review verifies; `/skill:define` after it, which grills the next roadmap phase (or `/skill:todo` to bank one when the roadmap runs dry). `/skill:wayfind` will point here whenever every plan marker reads `.done` + `committed`.

@@ -34,7 +34,7 @@ Hybrid split (per the placement research — pi scans `.pi/skills/` and `.agents
 repo/
 ├── .agents/skills/            # REUSABLE skills (committed) — cross-tool portable
 │   ├── bootstrap/             #   SKILL.md + templates/ + scripts/
-│   ├── design/
+│   ├── define/
 │   ├── implement/             #   scripts/dispatch.sh lives here
 │   ├── review/
 │   ├── todo/
@@ -56,8 +56,8 @@ Decision rule for any new asset: *would another agent benefit from loading it?* 
 
 | Skill | Absorbs | Flow |
 |---|---|---|
-| `bootstrap` | onboard | Wizard: state dir → skeleton → toggles → model tiers → git policy → optional GitHub → brownfield: 4 codebase probes → hand off to `design` |
-| `design` | — | 3-question grilling → research (background if wanted) → PLAN.md → user approves |
+| `bootstrap` | onboard | Wizard: state dir → skeleton → toggles → model tiers → git policy → optional GitHub → brownfield: 4 codebase probes → hand off to `define` |
+| `define` | — | 3-question grilling → research (background if wanted) → PLAN.md → user approves |
 | `implement` | — | Background waves: one detached run per plan, wave/depends_on computed at plan time |
 | `review` | ship | Background verifier (3 coverage checks: REQ-IDs, CONTEXT decisions, task verifies actually re-run) → readout → gaps become fix plans routed back through `implement` → **when green, ships in the same breath**: paper-trail + ship commits, archive to `phases/_archive/`, tick ROADMAP, advance STATE, optional PR/audit-issue via `gh` |
 | `todo` | — | Zero-ceremony intake: infer slug/area/severity, one question max, one-line reply. Promote: multi-select todos → one-shot ROADMAP append + phase scaffold + CONTEXT seeding + todos→done (fixes GSD's tell-the-user-to-run-another-command break) |
@@ -74,7 +74,7 @@ Decision rule for any new asset: *would another agent benefit from loading it?* 
 
 **Scripts** (inside each skill's `scripts/` folder, per AGENTS.md rule 4):
 - `state-dir.sh` (~15 lines, duplicated per skill for self-containment): env → `.pi/planning.json` → `.planning`
-- `dispatch.sh`: `nohup pi --print --model <tier> < PROMPT > <state>/runs/<id>.log 2>&1 &` + `.running` marker (PID inside); `--status` lists runs w/ alive-PID check; collision guard + `--force`. The run flips its own marker per the canonical completion contract (quoted in design's SKILL.md, copied verbatim by implement)
+- `dispatch.sh`: `nohup pi --print --model <tier> < PROMPT > <state>/runs/<id>.log 2>&1 &` + `.running` marker (PID inside); `--status` lists runs w/ alive-PID check; collision guard + `--force`. The run flips its own marker per the canonical completion contract (quoted in define's SKILL.md, copied verbatim by implement)
 - `replay-commits.sh` (implement only): replays each finished plan's `.commits.tsv` sequentially, stamps `committed <sha>` into the `.done` marker (idempotent re-entry, no double-commits); validates all paths before committing any
 
 ## Dispatch model
@@ -134,12 +134,12 @@ Wizard, one question at a time, recommendation attached (grilling-style), no sid
 5. TIERS     researcher [cheap]  planner/verifier [strong]  executor [default]
 6. GIT       commit state dir or ignore? [commit — LAND.E-style paper trail]
 7. GITHUB    mirror phases to issues on ship? [skip]
-8. HANDOFF   brownfield → 4 codebase probes (researcher ×4 parallel) → "/skill:design"
-             greenfield → "/skill:design"
+8. HANDOFF   brownfield → 4 codebase probes (researcher ×4 parallel) → "/skill:define"
+             greenfield → "/skill:define"
 ```
 Also writes a short `## Workflow` block into `AGENTS.md` (pi's native pointer: state dir location, "phases advance only via explicit skills"). Rerun = verify/repair skeleton, never overwrite.
 
-### `design` — grilling, inlined
+### `define` — grilling, inlined
 Matt's grilling primitive **inlined** (no wrapper delegation — that indirection is the #1 documented failure in his repo), with one sentence changed:
 > Ask at most **3 questions per round**, highest-leverage first; unanswered ones carry over.
 
@@ -168,13 +168,13 @@ Mode A: append note to `<state>/todos/pending/NN-slug.md` (what/where/severity/o
 ## Lifecycle
 
 ```
-bootstrap (once) → design ↔ review(→ships) loop, implement between → todo anytime → wayfind when lost
+bootstrap (once) → define ↔ review(→ships) loop, implement between → todo anytime → wayfind when lost
 ```
 
 ## Build order (each step independently testable) — ✅ ALL COMPLETE
 
 1. ✅ `bootstrap` skill + `.planning/` templates + `state-dir.sh`
-2. ✅ `design` skill + inlined 3-question grilling + `planner` subagent
+2. ✅ `define` skill + inlined 3-question grilling + `planner` subagent
 3. ✅ `researcher` + `dispatch.sh` — first true background run (live e2e: marker self-flip, sentinel)
 4. ✅ `implement` waves + `executor` + `replay-commits.sh` (live e2e: 2 tasks, 2 commits, idempotent replay)
 5. ✅ `review`/ship + `verifier` (live e2e: pass + fail runs; fail correctly cited mutated file)
@@ -192,7 +192,7 @@ Not published as a pi package (deliberate: law 1 — nothing to sync, nothing to
 A distribution snapshot lives at `harnessEdd/skills/` (44 files, mirrors the live `.agents/skills/` copies in this repo). After editing any skill here, refresh it — plain copy, law 1:
 
 ```bash
-for s in bootstrap design implement review todo wayfind; do rm -rf "00-supporting-files/harnesses/harnessEdd/skills/$s"; cp -a ".agents/skills/$s" "00-supporting-files/harnesses/harnessEdd/skills/$s"; done
+for s in bootstrap define implement review todo wayfind; do rm -rf "00-supporting-files/harnesses/harnessEdd/skills/$s"; cp -a ".agents/skills/$s" "00-supporting-files/harnesses/harnessEdd/skills/$s"; done
 ```
 
 Verify after syncing: `diff -r` each pair and `test -x` every `scripts/*.sh`.
@@ -212,7 +212,7 @@ Invocation stays `/skill:<name>` everywhere — skills are auto-discovered by pi
 | `gsd-tools.cjs` | Orchestrator reads/writes markdown directly; determinism via skill scripts if ever needed |
 | Matt's wrapper-delegation (`grill-me` → `grilling`) | Most-reported failure in his tracker; inline instead |
 | Matt's HTML report / tracker-as-UI | No UI layer to maintain; the markdown artifacts *are* the report |
-| Matt's wayfinder | Keep "plan, don't do" + fog-of-war ideas; machinery too heavy. `design`'s grilling covers small-fog cases. |
+| Matt's wayfinder | Keep "plan, don't do" + fog-of-war ideas; machinery too heavy. `define`'s grilling covers small-fog cases. |
 | AskUserQuestion menus, `@`-imports, `Agent()` spawn syntax | Claude Code dialect; pi's subagent tool + bash replace them |
 
 ## Documentation standard

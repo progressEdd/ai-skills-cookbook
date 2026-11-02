@@ -36,7 +36,7 @@ Gather, in order — everything is a fact off the disk:
 3. **ROADMAP.md** — `## Next up`, the phase checkboxes under `## Phases`, the target phase's `Plans:` list.
 4. **Live phases** — directories under `<state>/phases/`, excluding `_`-prefixed entries (`_templates/`, `_archive/`).
 
-**Current phase** (same rule `design` uses): the `## Next up` phase if it is unchecked and its folder is live; else the first unchecked phase with a live folder; else none.
+**Current phase** (same rule `define` uses): the `## Next up` phase if it is unchecked and its folder is live; else the first unchecked phase with a live folder; else none.
 
 **Artifact checklist** for the current phase — each entry is `✓` iff the file exists *and* is not still the raw template (no `<…>` placeholders left in it; `NN-YY-PLAN`/`NN-YY-SUMMARY` count only once instantiated — a filename still containing `YY` is a template, never an artifact):
 
@@ -75,13 +75,13 @@ Roadmap: next up 02-auth · 1 live phase · 1 shipped
    ```
 
    Do exactly what was chosen, then continue the diagnosis treating that run as not-running. No second question.
-2. **`.failed` run** — name the owning skill by id shape: `<NN>-research` → `/skill:design`; `<NN>-<YY>` → `/skill:implement`; `<NN>-verify*` → `/skill:review`. Say: `<id> failed — <reason>; /skill:<owner> owns the retry (inspect the log, redispatch --force)`. Failed runs are the owner's lane, not yours.
+2. **`.failed` run** — name the owning skill by id shape: `<NN>-research` → `/skill:define`; `<NN>-<YY>` → `/skill:implement`; `<NN>-verify*` → `/skill:review`. Say: `<id> failed — <reason>; /skill:<owner> owns the retry (inspect the log, redispatch --force)`. Failed runs are the owner's lane, not yours.
 3. **STATE.md drift** — if STATE.md's `next_action`/phase disagrees with what the markers and files say, say it in one line: `STATE.md says <x>, but the markers say <y> — trusting the markers.` Then proceed on marker truth.
 4. **Otherwise, the ladder** (first true line names the recommendation):
-   - no live phase and no unchecked roadmap phase → the roadmap is complete — `/skill:todo` to bank what's next (or `/skill:design` to mint a phase from a one-line intent)
-   - no live phase, unchecked phase exists → `/skill:design` — the phase exists only on the roadmap
-   - current phase has `CONTEXT ✗` → `/skill:design` — no decisions on file yet (or the folder isn't even scaffolded)
-   - plans instantiated for none of the `Plans:` ids → `/skill:design` — planning never finished
+   - no live phase and no unchecked roadmap phase → the roadmap is complete — `/skill:todo` to bank what's next (or `/skill:define` to mint a phase from a one-line intent)
+   - no live phase, unchecked phase exists → `/skill:define` — the phase exists only on the roadmap
+   - current phase has `CONTEXT ✗` → `/skill:define` — no decisions on file yet (or the folder isn't even scaffolded)
+   - plans instantiated for none of the `Plans:` ids → `/skill:define` — planning never finished
    - any plan's run is not `done+committed` (no marker, `.running`, `.done` without `committed`) → `/skill:implement` — waves, cleanup, and commit replay live there
    - all plans `done+committed`, `VERIFICATION ✗` → `/skill:review` — verify and ship
    - `VERIFICATION ✓` but the phase is still live → `/skill:review` — a re-entry: finish the readout/ship sequence

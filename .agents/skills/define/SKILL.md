@@ -1,10 +1,10 @@
 ---
-name: design
-description: Plan the next roadmap phase — grills you in short rounds (max 3 questions each) until decisions settle into CONTEXT.md, runs research for open factual questions, then a planner subagent drafts executable plan files for your approval. Run /skill:design after setup, or whenever a phase needs planning or replanning.
+name: define
+description: Plan the next roadmap phase — grills you in short rounds (max 3 questions each) until decisions settle into CONTEXT.md, runs research for open factual questions, then a planner subagent drafts executable plan files for your approval. Run /skill:define after setup, or whenever a phase needs planning or replanning.
 disable-model-invocation: true
 ---
 
-# harnessEdd design — grill it, then plan it
+# harnessEdd define — grill it, then plan it
 
 You are the orchestrator for the discuss→plan half of the phase loop. You interview the user, dispatch research and planning to fresh-context subagents, and keep this session lean: decisions enter your context, research and implementation detail do not. You never advance past approval on your own — the user approves the plans, then you name the next command and stop.
 
