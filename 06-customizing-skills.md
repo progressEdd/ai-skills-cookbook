@@ -50,7 +50,67 @@ So you can collect dozens of skills without bloating every session — only the 
 - [ ] Open `.agents/skills/codebase-onboarding/SKILL.md` — a homegrown skill in this repo — and compare it to the published one: both follow the same frontmatter-and-instructions shape, but what do they do differently with the `description` field?
 
 ### Finding and installing skills
-You can find skills of the internet and install them, just make sure to have your agent look over the installation scripts. I recommend just copy pasting the markdown file rather than installing it to avoid [supply chain attacks](https://www.cloudflare.com/learning/security/what-is-a-supply-chain-attack/). For example I copy and pasted codebase-onboarding from [affaan-m's github](https://github.com/affaan-m/ECC/blob/db7f2a6fd5b013d56ec0ba0cfc547ba77baddbce/skills/codebase-onboarding/SKILL.md)
+You can find skills of the internet and install them, just make sure to have your agent look over the installation scripts. I recommend just copying and pasting the markdown file rather than installing it to avoid [supply chain attacks](https://www.cloudflare.com/learning/security/what-is-a-supply-chain-attack/). For example I copy and pasted codebase-onboarding from [affaan-m's github](https://github.com/affaan-m/ECC/blob/db7f2a6fd5b013d56ec0ba0cfc547ba77baddbce/skills/codebase-onboarding/SKILL.md). 
+
+If it gets tedious downloading skill markdown files and the skill author has a skills folder, you can use git subtrees. 
+```
+git subtree add --prefix=.agents/skills/shippEdd https://github.com/progressEdd/shippEdd.git master --squash
+```
+You might be wondering what is a subtree? The linux kernel has a great explanation [How to use the subtree merge strategy](https://www.kernel.org/pub/software/scm/git/docs/howto/using-merge-subtree.html)
+<blockquote>
+There are situations where you want to include content in your project from an independently developed project. You can just pull from the other project as long as there are no conflicting paths.
+
+The problematic case is when there are conflicting files. Potential candidates are Makefiles and other standard filenames. You could merge these files but probably you do not want to. A better solution for this problem can be to merge the project as its own subdirectory. This is not supported by the *recursive* merge strategy, so just pulling won't work.
+
+What you want is the *subtree* merge strategy, which helps you in such a situation.
+
+In this example, let's say you have the repository at `/path/to/B` (but it can be a URL as well, if you want). You want to merge the *master* branch of that repository to the `dir-B` subdirectory in your current branch.
+
+Here is the command sequence you need:
+
+```
+$ git remote add -f Bproject /path/to/B **(1)**
+$ git merge -s ours --no-commit --allow-unrelated-histories Bproject/master **(2)**
+$ git read-tree --prefix=dir-B/ -u Bproject/master **(3)**
+$ git commit -m "Merge B project as our subdirectory" **(4)**
+
+$ git pull -s subtree Bproject master **(5)**
+```
+
+1.  name the other project "Bproject", and fetch.
+
+2.  prepare for the later step to record the result as a merge.
+
+3.  read "master" branch of Bproject to the subdirectory "dir-B".
+
+4.  record the merge result.
+
+5.  maintain the result with subsequent merges using "subtree"
+
+The first four commands are used for the initial merge, while the last one is to merge updates from *B project*.
+
+Comparing *subtree* merge with submodules
+-----------------------------------------
+
+-   The benefit of using subtree merge is that it requires less administrative burden from the users of your repository. It works with older (before Git v1.5.2) clients and you have the code right after clone.
+
+-   However if you use submodules then you can choose not to transfer the submodule objects. This may be a problem with the subtree merge.
+
+-   Also, in case you make changes to the other project, it is easier to submit changes if you just use submodules.   
+
+Additional tips
+---------------
+
+-   If you made changes to the other project in your repository, they may want to merge from your project. This is possible using subtree --- it can shift up the paths in your tree and then they can merge only the relevant parts of your tree.
+
+-   Please note that if the other project merges from you, then it will connect its history to yours, which can be something they don't want to.
+</blockquote>
+
+If you want to understand subtrees further, the git-scm has a page on advanced merging see the section [Subtree Merging from 7.8 Git Tools - Advanced Merging](https://git-scm.com/book/en/v2/Git-Tools-Advanced-Merging). For the course, I chose submodules so that you are exposed to both methods of embedding a repo. If you want an example repo to test with, I made my own skills repo [shippEdd](https://github.com/progressEdd/shippEdd). You can copy and paste the command from the README file
+```bash
+git subtree add --prefix=.agents/skills/shippEdd https://github.com/progressEdd/shippEdd.git master --squash
+```
+this command will create the `shippEdd` folder in the `.agents/skills` folder
 
 **Your turn**
 - [ ] Browse `00-supporting-files/harnesses/mattpocock-skills/` and pick one skill to adapt to your own workflow
