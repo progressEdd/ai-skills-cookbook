@@ -13,10 +13,9 @@ Each concept below ends with a **Your turn** — run it before moving on, and by
 > **Back to the kitchen:** study other restaurants' cookbooks — steal the technique (knife skills, sauces), not the whole menu.
 
 ### Anatomy of a prompting framework
-<!-- TODO: common structure across frameworks — context, role, task, constraints, output format; examples from the harnesses folder -->
+A prompting framework curated bundle of skills, scripts, and agent prompts that make it easier for you and your agent to document, develop and research how to accomplish a goal. You create a prompting framework to package up your skills and workflow to be reused or shared.
 
-**Your turn**
-- [ ] Take a prompt you've written recently and label its parts: context, role, task, constraints, output format — note what's missing
+Instead of a single `SKILL.md` file for a given skill folder, you have subfolders for all the other skills. The subfolders are helpful, as you can group skills up. The subfolders can be as nested deep as you need, as the harness will scans for skills, it will find the relevant `SKILL.md` files. Find a structure that makes sense for you
 
 ### Frameworks worth studying
 <!-- TODO: walkthrough pointers into 00-supporting-files/harnesses/ — e.g., GSD's phase loop, OpenSpec's propose/verify/archive, Matt Pocock's composable skills -->
