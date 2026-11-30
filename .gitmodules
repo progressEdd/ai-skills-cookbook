@@ -17,3 +17,7 @@
 [submodule "00-supporting-files/harnesses/microsoft-agentic-harness"]
 	path = 00-supporting-files/harnesses/microsoft-agentic-harness
 	url = https://github.com/MCKRUZ/microsoft-agentic-harness
+[submodule "00-supporting-files/harnesses/shippEdd"]
+	path = 00-supporting-files/harnesses/shippEdd
+	url = https://github.com/progressEdd/shippEdd
+	branch = master
